@@ -27,6 +27,7 @@ public class StudentRepositoryTest {
         Supervisor coordinator = new Supervisor();
         coordinator.setName("John Doe");
         coordinator.setEmail("dr.smith@example.com");
+        coordinator.setHashedPassword("dummy");
         supervisorRepository.save(coordinator);
         dept.setCoordinator(coordinator);
         dept.setName("CS");
@@ -36,6 +37,7 @@ public class StudentRepositoryTest {
         student.setName("Alice");
         student.setEmail("alice@example.com");
         student.setAcademicId(12345L);
+        student.setHashedPassword("dummy");
         student.setDepartment(dept);
 
         studentRepository.save(student);
@@ -50,6 +52,7 @@ public class StudentRepositoryTest {
         student.setName("Bob");
         student.setEmail("bob@example.com");
         student.setAcademicId(54321L);
+        student.setHashedPassword("dummy");
         studentRepository.save(student);
 
         assertThat(student.getEnrollments()).isEmpty();

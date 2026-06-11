@@ -27,6 +27,7 @@ public class CourseRepositoryTest {
         Supervisor coordinator = new Supervisor();
         coordinator.setName("John Doe");
         coordinator.setEmail("dr.smith@example.com");
+        coordinator.setHashedPassword("dummy");
         supervisorRepository.save(coordinator);
         dept.setCoordinator(coordinator);
         departmentRepository.save(dept);
@@ -50,6 +51,7 @@ public class CourseRepositoryTest {
         Supervisor coordinator = new Supervisor();
         coordinator.setName("John Doe");
         coordinator.setEmail("dr.smith@example.com");
+        coordinator.setHashedPassword("dummy");
         supervisorRepository.save(coordinator);
 
         dept.setCoordinator(coordinator);
