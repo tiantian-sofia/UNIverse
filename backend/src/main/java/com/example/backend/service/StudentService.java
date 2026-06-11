@@ -240,11 +240,13 @@ public class StudentService {
     public ApiResponse<String> enrollInCourse(Long studentId, Long courseId) {
         try {
             Optional<Student> studentOpt = studentRepo.findById(studentId);
-            Optional<Course> courseOpt = courseRepo.findById(courseId);
 
             if (studentOpt.isEmpty()) {
                 return ApiResponse.notFound("Student not found");
             }
+
+            // Lock the course row to serialize concurrent enrollments for the same course
+            Optional<Course> courseOpt = courseRepo.findByIdForUpdate(courseId);
             if (courseOpt.isEmpty()) {
                 return ApiResponse.notFound("Course not found");
             }
@@ -252,8 +254,21 @@ public class StudentService {
             Student student = studentOpt.get();
             Course course = courseOpt.get();
 
+            // Check if course is open for enrollment
+            if (!"Open".equalsIgnoreCase(course.getStatus())) {
+                return ApiResponse.badRequest("Course is not open for enrollment");
+            }
+
+            // Check duplicate enrollment
             if (enrollmentRepo.existsByStudentAndCourse(student, course)) {
                 return ApiResponse.conflict("Student is already enrolled in this course");
+            }
+
+            // Check capacity
+            int capacity = course.getCapacity() != null ? course.getCapacity() : 50;
+            long currentEnrollment = enrollmentRepo.countByCourse(course);
+            if (currentEnrollment >= capacity) {
+                return ApiResponse.badRequest("Course is full, enrollment capacity reached");
             }
 
             CourseEnrollment enrollment = new CourseEnrollment();
@@ -263,6 +278,9 @@ public class StudentService {
 
             enrollmentRepo.save(enrollment);
             return ApiResponse.success("Successfully enrolled in course", null);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // Unique constraint on (student_id, course_id) violated — concurrent duplicate attempt
+            return ApiResponse.conflict("Student is already enrolled in this course");
         } catch (Exception e) {
             return ApiResponse.internalServerError("Error enrolling in course: " + e.getMessage());
         }

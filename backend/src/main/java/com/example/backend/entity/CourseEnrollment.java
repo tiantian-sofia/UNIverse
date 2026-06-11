@@ -9,6 +9,9 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
+@Table(uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"student_id", "course_id"})
+})
 @Setter
 @Getter
 @NoArgsConstructor
