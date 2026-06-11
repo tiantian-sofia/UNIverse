@@ -2,15 +2,20 @@ package com.example.backend.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
 import com.example.backend.dto.request.TimetableRequest;
 import com.example.backend.entity.Course;
 import com.example.backend.entity.Schedule;
+import com.example.backend.exception.TimetableGenerationException;
+import com.example.backend.exception.TimetableGenerationException.UnscheduledCourse;
 import com.example.backend.repository.CourseRepo;
 import com.example.backend.repository.ScheduleRepo;
 
@@ -40,32 +45,19 @@ public class ScheduleService {
         String academicYear = request.getAcademicYear();
         scheduleRepo.deleteBySemesterAndAcademicYear(request.getSemester(), academicYear);
 
-        // 2. Fetch all courses
-        List<Course> courses = courseRepo.findAllById(request.getCourseIds());
-        System.out.println("[TIMETABLE GEN] Requested course IDs: " + request.getCourseIds());
-        System.out.println("[TIMETABLE GEN] Found " + courses.size() + " courses in DB");
-        for (Course c : courses) {
-            System.out.println("  - Course: " + c.getCourseCode() + " (ID: " + c.getId() + "), Doctors: " + c.getDoctors().size());
-        }
+        // 2. Fetch all courses and sort by ID for deterministic ordering
+        List<Course> courses = new ArrayList<>(courseRepo.findAllById(request.getCourseIds()));
+        courses.sort(Comparator.comparingLong(Course::getId));
 
-        // 3. SMART DAY DISTRIBUTION
-        // Calculate required days based on course count
+        // 3. Deterministic day selection (sorted, not shuffled)
         int requiredDays = calculateRequiredDays(courses.size());
-        System.out.println("[SMART SCHEDULING] Course count: " + courses.size() + " → Required days: " + requiredDays);
-        
-        // Randomly select days from available days
-        List<String> selectedDays = selectRandomDays(requiredDays, request.getDays());
-        System.out.println("[SMART SCHEDULING] Selected days (random): " + selectedDays);
-        
+        List<String> selectedDays = selectDaysDeterministically(requiredDays, request.getDays());
+
         // Limit time slots to 5 per day (max capacity)
         List<String> limitedTimeSlots = request.getTimeSlots().subList(0, Math.min(5, request.getTimeSlots().size()));
-        System.out.println("[SMART SCHEDULING] Time slots limited to " + limitedTimeSlots.size() + ": " + limitedTimeSlots);
-        
-        // 4. Setup CSP Variables and Domains
-        List<CSPVariable> variables = new ArrayList<>();
-        List<TimeSlot> allSlots = new ArrayList<>();
 
-        // Create all possible slots (Day + Time + Room) using SELECTED days and LIMITED time slots
+        // 4. Build all possible time slots, sorted deterministically
+        List<TimeSlot> allSlots = new ArrayList<>();
         for (String day : selectedDays) {
             for (String time : limitedTimeSlots) {
                 for (String room : request.getRooms()) {
@@ -73,70 +65,41 @@ public class ScheduleService {
                 }
             }
         }
-        System.out.println("[TIMETABLE GEN] Created " + allSlots.size() + " total time slots");
-        System.out.println("  Selected Days: " + selectedDays);
-        System.out.println("  Limited Times: " + limitedTimeSlots);
-        System.out.println("  Rooms: " + request.getRooms());
+        allSlots.sort(Comparator.comparing((TimeSlot s) -> s.day)
+                .thenComparing(s -> s.time)
+                .thenComparing(s -> s.room));
 
-        // ROUND-ROBIN DAY ASSIGNMENT for even distribution
-        System.out.println("[ROUND-ROBIN] Assigning courses to days evenly...");
-        int courseIndex = 0;
+        // 5. Setup CSP Variables — each course gets the full domain (no round-robin restriction)
+        List<CSPVariable> variables = new ArrayList<>();
         for (Course course : courses) {
-            // Assign this course to a specific day using round-robin
-            int dayIndex = courseIndex % selectedDays.size();
-            String assignedDay = selectedDays.get(dayIndex);
-            
-            System.out.println("  - Course " + course.getCourseCode() + " → " + assignedDay + " (round-robin " + (courseIndex + 1) + ")");
-            
-            // Create domain with ONLY the assigned day (forcing round-robin distribution)
-            List<TimeSlot> variableDomain = new ArrayList<>();
-            for (String time : limitedTimeSlots) {
-                for (String room : request.getRooms()) {
-                    variableDomain.add(new TimeSlot(assignedDay, time, room));
-                }
-            }
-            
-            // Apply Room Constraint if present
+            List<TimeSlot> domain = new ArrayList<>(allSlots);
+
+            // Apply fixed room constraint if present
             if (request.getFixedRooms() != null && request.getFixedRooms().containsKey(course.getId())) {
                 String fixedRoom = request.getFixedRooms().get(course.getId());
-                variableDomain.removeIf(slot -> !slot.room.equals(fixedRoom));
-                System.out.println("    → Fixed to room " + fixedRoom + ", domain size: " + variableDomain.size());
-            } else {
-                System.out.println("    → Domain size: " + variableDomain.size());
+                domain.removeIf(slot -> !slot.room.equals(fixedRoom));
             }
 
-            variables.add(new CSPVariable(course, variableDomain));
-            courseIndex++;
+            variables.add(new CSPVariable(course, domain));
         }
 
-        // 5. Load existing schedules from OTHER years to check for global conflicts
-        // We need to check against ALL schedules for the same semester, excluding the current academic year we are generating
+        // 6. Load existing schedules from OTHER years to check for global conflicts
         List<Schedule> existingSchedules = scheduleRepo.findBySemester(request.getSemester());
-        System.out.println("[TIMETABLE GEN] Found " + existingSchedules.size() + " existing schedules for semester " + request.getSemester());
-        // Remove ones we just deleted (though delete happens on DB, this list might be stale if fetched before, but here we fetch after delete? No, flush likely needed or just filter)
-        // Actually, since we called deleteBySemesterAndAcademicYear, findBySemester will return remaining years.
-        
-        // 5. Backtracking Search
-        Map<Long, TimeSlot> assignment = new HashMap<>();
-        System.out.println("[TIMETABLE GEN] Starting backtracking search for " + variables.size() + " courses...");
-        if (backtrackingSearch(variables, assignment, existingSchedules)) {
-            System.out.println("[TIMETABLE GEN] SUCCESS! Generated schedule for " + assignment.size() + " courses");
-            // Save Schedule
-            List<Schedule> generatedSchedule = new ArrayList<>();
-            for (Map.Entry<Long, TimeSlot> entry : assignment.entrySet()) {
-                Course c = courses.stream().filter(x -> x.getId().equals(entry.getKey())).findFirst().orElseThrow();
-                TimeSlot slot = entry.getValue();
-                
-                String endTime = calculateEndTime(slot.time); 
 
+        // 7. Backtracking search with MRV heuristic
+        Map<Long, TimeSlot> assignment = new HashMap<>();
+        if (backtrackingSearch(variables, assignment, existingSchedules)) {
+            // Save schedule in deterministic course-ID order
+            List<Schedule> generatedSchedule = new ArrayList<>();
+            for (Course c : courses) {
+                TimeSlot slot = assignment.get(c.getId());
+                String endTime = calculateEndTime(slot.time);
                 Schedule s = new Schedule(c, slot.room, slot.day, slot.time, endTime, request.getSemester(), academicYear);
                 generatedSchedule.add(s);
-                System.out.println("  - Scheduled: " + c.getCourseCode() + " on " + slot.day + " at " + slot.time + " in " + slot.room);
             }
             return scheduleRepo.saveAll(generatedSchedule);
         } else {
-            System.out.println("[TIMETABLE GEN] FAILED! Could only assign " + assignment.size() + " out of " + variables.size() + " courses");
-            throw new RuntimeException("Could not generate a valid timetable with given constraints.");
+            throw diagnoseFailure(variables, existingSchedules);
         }
     }
 
@@ -160,34 +123,26 @@ public class ScheduleService {
 
     public Schedule updateManualSlot(Long id, Schedule updatedSchedule) {
         Schedule existing = scheduleRepo.findById(id).orElseThrow(() -> new RuntimeException("Schedule not found"));
-        
-        // Temporarily delete or ignore existing slot for conflict check? 
-        // Better: Check conflict assuming existing is removed
-        // We'll trust the caller passes a fully formed Schedule object or we merge properties.
-        // For simplicity, let's assume we are replacing everything except ID.
+
         updatedSchedule.setSemester(existing.getSemester()); // Ensure consistency if needed
-        
+
         // Check conflicts excluding the current slot
         if (hasConflictExcluding(updatedSchedule, id)) {
              throw new IllegalArgumentException("Conflict detected: This slot conflicts with an existing schedule.");
         }
-        
+
         if (updatedSchedule.getCourse() != null && updatedSchedule.getCourse().getId() != null) {
              Course c = courseRepo.findById(updatedSchedule.getCourse().getId())
                  .orElseThrow(() -> new RuntimeException("Course not found"));
              existing.setCourse(c);
-        } else if (updatedSchedule.getCourse() != null) {
-            // Case where full course might be passed or just ignored if null?
-            // If explicit null, we might not want to clear it unless intended.
-            // For now, assume ID is required if course is changing.
         }
-        
+
         existing.setDayOfWeek(updatedSchedule.getDayOfWeek());
         existing.setRoom(updatedSchedule.getRoom());
         existing.setStartTime(updatedSchedule.getStartTime());
         existing.setEndTime(updatedSchedule.getEndTime());
         existing.setAcademicYear(updatedSchedule.getAcademicYear());
-        
+
         return scheduleRepo.save(existing);
     }
 
@@ -195,16 +150,15 @@ public class ScheduleService {
         scheduleRepo.deleteById(id);
     }
 
+    // =============== CSP SOLVER ===============
+
     private boolean backtrackingSearch(List<CSPVariable> variables, Map<Long, TimeSlot> assignment, List<Schedule> existingSchedules) {
         if (assignment.size() == variables.size()) {
             return true;
         }
 
-        CSPVariable var = variables.stream()
-                .filter(v -> !assignment.containsKey(v.course.getId()))
-                .findFirst()
-                .orElse(null);
-
+        // MRV heuristic: pick the unassigned variable with the fewest consistent domain values
+        CSPVariable var = selectUnassignedVariable(variables, assignment, existingSchedules);
         if (var == null) return true;
 
         for (TimeSlot value : var.domain) {
@@ -219,6 +173,28 @@ public class ScheduleService {
         return false;
     }
 
+    private CSPVariable selectUnassignedVariable(List<CSPVariable> variables, Map<Long, TimeSlot> assignment, List<Schedule> existingSchedules) {
+        CSPVariable best = null;
+        int bestCount = Integer.MAX_VALUE;
+
+        for (CSPVariable v : variables) {
+            if (assignment.containsKey(v.course.getId())) continue;
+
+            int count = 0;
+            for (TimeSlot slot : v.domain) {
+                if (isConsistent(v, slot, assignment, variables, existingSchedules)) {
+                    count++;
+                }
+            }
+
+            if (count < bestCount) {
+                bestCount = count;
+                best = v;
+            }
+        }
+        return best;
+    }
+
     private boolean isConsistent(CSPVariable var, TimeSlot value, Map<Long, TimeSlot> assignment, List<CSPVariable> allVars, List<Schedule> existingSchedules) {
         // 1. Check against currently building assignment (Internal Consistency)
         // IMPORTANT: All courses in 'allVars' are for the SAME academic year (same request)
@@ -226,7 +202,7 @@ public class ScheduleService {
         for (Map.Entry<Long, TimeSlot> entry : assignment.entrySet()) {
             Long assignedCourseId = entry.getKey();
             TimeSlot assignedSlot = entry.getValue();
-            
+
             Course assignedCourse = allVars.stream()
                     .filter(v -> v.course.getId().equals(assignedCourseId))
                     .findFirst().map(v -> v.course).orElse(null);
@@ -237,7 +213,7 @@ public class ScheduleService {
                 // Same day and time - this is a conflict for same academic year
                 return false;
             }
-            
+
             // Also check traditional conflicts (room, instructor)
             if (isConflict(value, var.course, assignedSlot, assignedCourse)) {
                 return false;
@@ -261,8 +237,8 @@ public class ScheduleService {
     // New helper to perform the actual logic
     private boolean isConflict(TimeSlot slot1, Course course1, TimeSlot slot2, Course course2) {
          // Same Room, Same Time, Same Day - Room Conflict
-         if (slot1.room.equals(slot2.room) && 
-             slot1.day.equals(slot2.day) && 
+         if (slot1.room.equals(slot2.room) &&
+             slot1.day.equals(slot2.day) &&
              slot1.time.equals(slot2.time)) {
              return true;
          }
@@ -282,11 +258,126 @@ public class ScheduleService {
          return false;
     }
 
+    // =============== FAILURE DIAGNOSIS ===============
+
+    private TimetableGenerationException diagnoseFailure(List<CSPVariable> variables, List<Schedule> existingSchedules) {
+        // Run a greedy assignment (MRV-ordered) to identify which courses can't be placed and why
+        Map<Long, TimeSlot> greedyAssignment = new HashMap<>();
+        List<UnscheduledCourse> unscheduled = new ArrayList<>();
+
+        // Sort by domain size (smallest first) for greedy
+        List<CSPVariable> sorted = new ArrayList<>(variables);
+        sorted.sort(Comparator.comparingInt(v -> v.domain.size()));
+
+        for (CSPVariable var : sorted) {
+            boolean placed = false;
+            for (TimeSlot slot : var.domain) {
+                if (isConsistent(var, slot, greedyAssignment, variables, existingSchedules)) {
+                    greedyAssignment.put(var.course.getId(), slot);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                List<String> reasons = diagnoseSlotFailures(var, greedyAssignment, variables, existingSchedules);
+                unscheduled.add(new UnscheduledCourse(var.course.getId(), var.course.getCourseCode(), reasons));
+            }
+        }
+
+        // If greedy placed everything (backtracking failed due to ordering), report a general conflict
+        if (unscheduled.isEmpty()) {
+            List<String> reasons = List.of("Constraints are mutually unsatisfiable — no valid combination exists for all courses together");
+            // Report the last variable (hardest to place) as the problematic one
+            CSPVariable last = sorted.get(sorted.size() - 1);
+            unscheduled.add(new UnscheduledCourse(last.course.getId(), last.course.getCourseCode(), reasons));
+        }
+
+        return new TimetableGenerationException(unscheduled, variables.size());
+    }
+
+    private List<String> diagnoseSlotFailures(CSPVariable var, Map<Long, TimeSlot> assignment, List<CSPVariable> allVars, List<Schedule> existingSchedules) {
+        if (var.domain.isEmpty()) {
+            return List.of("No available time slots (fixed room constraint may be too restrictive)");
+        }
+
+        Set<String> sameYearTimeBlockers = new TreeSet<>();
+        Set<String> roomBlockers = new TreeSet<>();
+        Set<String> instructorBlockers = new TreeSet<>();
+        int externalRoomConflicts = 0;
+        int externalInstructorConflicts = 0;
+
+        for (TimeSlot slot : var.domain) {
+            // Check against assigned courses in current request
+            for (Map.Entry<Long, TimeSlot> entry : assignment.entrySet()) {
+                TimeSlot assigned = entry.getValue();
+                Course assignedCourse = allVars.stream()
+                        .filter(v -> v.course.getId().equals(entry.getKey()))
+                        .findFirst().map(v -> v.course).orElse(null);
+                if (assignedCourse == null) continue;
+
+                if (slot.day.equals(assigned.day) && slot.time.equals(assigned.time)) {
+                    sameYearTimeBlockers.add(assignedCourse.getCourseCode());
+                    if (slot.room.equals(assigned.room)) {
+                        roomBlockers.add(assignedCourse.getCourseCode());
+                    }
+                    if (var.course.getDoctors() != null && assignedCourse.getDoctors() != null) {
+                        boolean shared = var.course.getDoctors().stream()
+                                .anyMatch(d1 -> assignedCourse.getDoctors().stream()
+                                        .anyMatch(d2 -> d1.getId().equals(d2.getId())));
+                        if (shared) {
+                            instructorBlockers.add(assignedCourse.getCourseCode());
+                        }
+                    }
+                }
+            }
+            // Check against existing DB schedules (other years)
+            for (Schedule existing : existingSchedules) {
+                TimeSlot existingSlot = new TimeSlot(existing.getDayOfWeek(), existing.getStartTime(), existing.getRoom());
+                if (slot.day.equals(existingSlot.day) && slot.time.equals(existingSlot.time)) {
+                    if (slot.room.equals(existingSlot.room)) {
+                        externalRoomConflicts++;
+                    }
+                    if (var.course.getDoctors() != null && existing.getCourse().getDoctors() != null) {
+                        boolean shared = var.course.getDoctors().stream()
+                                .anyMatch(d1 -> existing.getCourse().getDoctors().stream()
+                                        .anyMatch(d2 -> d1.getId().equals(d2.getId())));
+                        if (shared) {
+                            externalInstructorConflicts++;
+                        }
+                    }
+                }
+            }
+        }
+
+        List<String> reasons = new ArrayList<>();
+        if (!sameYearTimeBlockers.isEmpty()) {
+            reasons.add("All available time slots conflict with same-year courses: " + sameYearTimeBlockers);
+        }
+        if (!instructorBlockers.isEmpty()) {
+            reasons.add("Instructor shared with courses already scheduled at those times: " + instructorBlockers);
+        }
+        if (!roomBlockers.isEmpty()) {
+            reasons.add("Room conflicts with: " + roomBlockers);
+        }
+        if (externalRoomConflicts > 0) {
+            reasons.add(externalRoomConflicts + " slot(s) blocked by room conflicts with other-year schedules");
+        }
+        if (externalInstructorConflicts > 0) {
+            reasons.add(externalInstructorConflicts + " slot(s) blocked by instructor conflicts with other-year schedules");
+        }
+        if (reasons.isEmpty()) {
+            reasons.add("No feasible slot — domain exhausted by combined constraints (" + var.domain.size() + " candidates tried)");
+        }
+        return reasons;
+    }
+
+    // =============== CONFLICT CHECKS FOR MANUAL CRUD ===============
+
     private boolean hasConflict(Schedule s) {
         // Check against all schedules in semester
         List<Schedule> others = scheduleRepo.findBySemester(s.getSemester());
         TimeSlot newSlot = new TimeSlot(s.getDayOfWeek(), s.getStartTime(), s.getRoom());
-        
+
         for (Schedule other : others) {
             TimeSlot otherSlot = new TimeSlot(other.getDayOfWeek(), other.getStartTime(), other.getRoom());
             if (isConflict(newSlot, s.getCourse(), otherSlot, other.getCourse())) {
@@ -299,10 +390,10 @@ public class ScheduleService {
     private boolean hasConflictExcluding(Schedule s, Long excludeId) {
         List<Schedule> others = scheduleRepo.findBySemester(s.getSemester());
         TimeSlot newSlot = new TimeSlot(s.getDayOfWeek(), s.getStartTime(), s.getRoom());
-        
+
         for (Schedule other : others) {
             if (other.getId().equals(excludeId)) continue;
-            
+
             TimeSlot otherSlot = new TimeSlot(other.getDayOfWeek(), other.getStartTime(), other.getRoom());
             if (isConflict(newSlot, s.getCourse(), otherSlot, other.getCourse())) {
                 return true;
@@ -310,7 +401,9 @@ public class ScheduleService {
         }
         return false;
     }
-    
+
+    // =============== HELPERS ===============
+
     private String calculateEndTime(String startTime) {
         try {
             String[] parts = startTime.split(":");
@@ -322,15 +415,9 @@ public class ScheduleService {
         }
     }
 
-    // =============== SMART DAY DISTRIBUTION HELPERS ===============
-    
     /**
-     * Calculate required days based on course count for optimal distribution
-     * 1-4 courses → 1 day
-     * 5-8 courses → 2 days
-     * 9-12 courses → 3 days
-     * 13-16 courses → 4 days
-     * 17+ courses → 5 days (max)
+     * Calculate required days based on course count for optimal distribution.
+     * 1-4 courses = 1 day, 5-8 = 2, 9-12 = 3, 13-16 = 4, 17+ = 5 (max).
      */
     private int calculateRequiredDays(int courseCount) {
         if (courseCount <= 4) return 1;
@@ -341,29 +428,19 @@ public class ScheduleService {
     }
 
     /**
-     * Select N random days from the available days list
-     * Uses Collections.shuffle for randomization
+     * Select N days deterministically: sort the available days and take the first N.
+     * This replaces the old random-shuffle approach to ensure reproducible results.
      */
-    private List<String> selectRandomDays(int requiredDays, List<String> availableDays) {
-        List<String> shuffled = new ArrayList<>(availableDays);
-        Collections.shuffle(shuffled);
-        int actualDays = Math.min(requiredDays, shuffled.size());
-        return shuffled.subList(0, actualDays);
+    private List<String> selectDaysDeterministically(int requiredDays, List<String> availableDays) {
+        List<String> sorted = new ArrayList<>(availableDays);
+        Collections.sort(sorted);
+        int actualDays = Math.min(requiredDays, sorted.size());
+        return new ArrayList<>(sorted.subList(0, actualDays));
     }
 
-    /**
-     * Order courses in round-robin fashion across days
-     * This helps distribute courses evenly: Day1, Day2, Day3, Day1, Day2, Day3, ...
-     * The ordering influences which day each course gets assigned to
-     */
-    private List<CSPVariable> orderCoursesRoundRobin(List<CSPVariable> variables, int numDays) {
-        // Round-robin is implicit in CSP - we just return as-is
-        // The CSP will naturally distribute across days based on domain
-        // But we could add more sophisticated ordering here if needed
-        return variables;
-    }
+    // =============== INNER TYPES ===============
 
-    private static class CSPVariable {
+    static class CSPVariable {
         Course course;
         List<TimeSlot> domain;
 
@@ -373,7 +450,7 @@ public class ScheduleService {
         }
     }
 
-    private static class TimeSlot {
+    static class TimeSlot {
         String day;
         String time;
         String room;
