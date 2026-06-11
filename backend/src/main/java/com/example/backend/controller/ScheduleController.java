@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.backend.dto.request.TimetableRequest;
 import com.example.backend.entity.Schedule;
 import com.example.backend.service.ScheduleService;
+import com.example.backend.service.TimetableException;
 
 @RestController
 @RequestMapping("/api/schedule")
@@ -39,11 +40,33 @@ public class ScheduleController {
             
             List<Schedule> schedule = scheduleService.generateTimetable(request);
             return ResponseEntity.ok(schedule);
+        } catch (TimetableException e) {
+            System.err.println("TIMETABLE GENERATION FAILED (structured):");
+            e.printStackTrace();
+            java.util.Map<String, Object> body = new java.util.HashMap<>();
+            body.put("error", "TIMETABLE_GENERATION_FAILED");
+            body.put("message", e.getMessage());
+            body.put("failedCourses", e.getFailedCourses().stream().map(f -> {
+                java.util.Map<String, Object> m = new java.util.HashMap<>();
+                m.put("courseCode", f.getCourseCode());
+                m.put("courseName", f.getCourseName());
+                m.put("blockedSlots", f.getBlockedSlots().stream().map(c ->
+                    java.util.Map.of(
+                        "slot", c.getSlot(),
+                        "constraintType", c.getType().name(),
+                        "constraintLabel", c.getType().getLabel(),
+                        "conflictingCourse", c.getConflictingCourse() != null ? c.getConflictingCourse() : ""
+                    )
+                ).collect(java.util.stream.Collectors.toList()));
+                return m;
+            }).collect(java.util.stream.Collectors.toList()));
+            body.put("scheduledCourses", e.getScheduledCourses());
+            return ResponseEntity.badRequest().body(body);
         } catch (Exception e) {
             System.err.println("TIMETABLE GENERATION ERROR:");
             e.printStackTrace();
             return ResponseEntity.status(500)
-                .body(java.util.Map.of("message", e.getMessage() != null ? e.getMessage() : "Unknown error", 
+                .body(java.util.Map.of("message", e.getMessage() != null ? e.getMessage() : "Unknown error",
                                        "error", e.getClass().getSimpleName()));
         }
     }

@@ -2,6 +2,7 @@ com/example/backend/repository/PostRepo.class
 com/example/backend/controller/AuthController.class
 com/example/backend/controller/StudentController.class
 com/example/backend/dto/request/ScheduleEventRequest.class
+com/example/backend/service/TimetableException.class
 com/example/backend/dto/PostAuthor.class
 com/example/backend/repository/AnnouncementRepo.class
 com/example/backend/config/CorsConfig.class
@@ -92,6 +93,7 @@ com/example/backend/entity/Assignment.class
 com/example/backend/controller/SubmissionController.class
 com/example/backend/controller/SemesterController.class
 com/example/backend/entity/Supervisor.class
+com/example/backend/service/TimetableException$Builder.class
 com/example/backend/service/AssignmentService.class
 com/example/backend/config/WebConfig.class
 com/example/backend/repository/SupervisorRepo.class
@@ -114,6 +116,7 @@ com/example/backend/dto/EventDTO.class
 com/example/backend/repository/SemesterRepo.class
 com/example/backend/repository/StudentRepo.class
 com/example/backend/dto/request/CreateCourseRequest.class
+com/example/backend/service/TimetableException$ConstraintInfo.class
 com/example/backend/entity/PollOption.class
 com/example/backend/controller/QuestionController.class
 com/example/backend/service/GradeService.class
@@ -126,6 +129,7 @@ com/example/backend/controller/DoctorController.class
 com/example/backend/dto/AnnouncementDTO.class
 com/example/backend/dto/PostDTO.class
 com/example/backend/repository/EventRepo.class
+com/example/backend/service/TimetableException$ConstraintType.class
 com/example/backend/dto/request/LoginRequest.class
 com/example/backend/dto/DoctorDTO.class
 com/example/backend/dto/request/TimetableRequest.class
@@ -136,6 +140,7 @@ com/example/backend/dto/MaterialDTO.class
 com/example/backend/repository/SubmissionRepo.class
 com/example/backend/dto/response/ErrorResponse.class
 com/example/backend/dto/request/RegisterStudentRequest.class
+com/example/backend/service/TimetableException$CourseFailure.class
 com/example/backend/controller/MaterialController.class
 com/example/backend/dto/NotificationDTO.class
 com/example/backend/service/PollService.class
