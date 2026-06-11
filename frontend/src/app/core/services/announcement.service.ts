@@ -20,40 +20,40 @@ export class AnnouncementService {
     }
 
     return this.api.get<ApiResponse<Announcement[]>>(
-      `/announcement/get/course?courseCode=${courseCode}`
+      `/api/announcement/get/course?courseCode=${courseCode}`
     );
   }
 
   getAllAnnouncements(): Observable<ApiResponse<Announcement[]>> {
-    return this.api.get<ApiResponse<Announcement[]>>('/announcement/get/all?page=0&pageSize=100');
+    return this.api.get<ApiResponse<Announcement[]>>('/api/announcement/get/all?page=0&pageSize=100');
   }
 
   getAnnouncementById(announcementId: string): Observable<ApiResponse<Announcement>> {
-    return this.api.get<ApiResponse<Announcement>>(`/announcement/get/${announcementId}`);
+    return this.api.get<ApiResponse<Announcement>>(`/api/announcement/get/${announcementId}`);
   }
 
   getAnnouncementsByStatus(status: string): Observable<ApiResponse<Announcement[]>> {
-    return this.api.get<ApiResponse<Announcement[]>>(`/announcement/get/status?status=${status}`);
+    return this.api.get<ApiResponse<Announcement[]>>(`/api/announcement/get/status?status=${status}`);
   }
 
   searchAnnouncements(keyword: string): Observable<ApiResponse<Announcement[]>> {
-    return this.api.get<ApiResponse<Announcement[]>>(`/announcement/search?keyword=${keyword}`);
+    return this.api.get<ApiResponse<Announcement[]>>(`/api/announcement/search?keyword=${keyword}`);
   }
 
   deleteAnnouncement(id: number): Observable<ApiResponse<void>> {
-    return this.api.delete<ApiResponse<void>>(`/announcement/${id}`);
+    return this.api.delete<ApiResponse<void>>(`/api/announcement/${id}`);
   }
 
   createAnnouncement(
     announcement: createAnnouncementRequest
   ): Observable<ApiResponse<Announcement>> {
-    return this.api.post<ApiResponse<Announcement>>('/announcement/create', announcement);
+    return this.api.post<ApiResponse<Announcement>>('/api/announcement/create', announcement);
   }
 
   updateAnnouncement(
     id: number,
     announcement: Announcement
   ): Observable<ApiResponse<Announcement>> {
-    return this.api.post<ApiResponse<Announcement>>(`/announcement/update/${id}`, announcement);
+    return this.api.post<ApiResponse<Announcement>>(`/api/announcement/update/${id}`, announcement);
   }
 }

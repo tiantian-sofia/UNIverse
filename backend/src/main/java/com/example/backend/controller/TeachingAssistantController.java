@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/teaching-assistants")
+@RequestMapping("/api/teaching-assistants")
 public class TeachingAssistantController {
 
     @Autowired

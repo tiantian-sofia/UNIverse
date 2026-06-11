@@ -14,7 +14,7 @@ import com.example.backend.entity.Department;
 import com.example.backend.repository.DepartmentRepo;
 
 @RestController
-@RequestMapping("/departments")
+@RequestMapping("/api/departments")
 @CrossOrigin(origins = "http://localhost:4200")
 public class DepartmentController {
 

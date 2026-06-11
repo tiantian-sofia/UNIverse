@@ -27,7 +27,7 @@ import com.example.backend.dto.response.ApiResponse;
 import com.example.backend.service.SupervisorService;
 
 @RestController
-@RequestMapping("/supervisors")
+@RequestMapping("/api/supervisors")
 public class SupervisorController {
 
     @Autowired

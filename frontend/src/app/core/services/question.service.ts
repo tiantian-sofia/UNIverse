@@ -12,46 +12,46 @@ export class QuestionService {
   constructor(private api: ApiService) {}
 
   askQuestion(request: AskQuestionRequest): Observable<ApiResponse<Question>> {
-    return this.api.post(`/question/ask`, request);
+    return this.api.post(`/api/question/ask`, request);
   }
 
   updateQuestion(questionId: string, questionDTO: Partial<Question>): Observable<ApiResponse<Question>> {
-    return this.api.post(`/question/update/${questionId}`, questionDTO);
+    return this.api.post(`/api/question/update/${questionId}`, questionDTO);
   }
 
   deleteQuestion(questionId: string): Observable<ApiResponse<Question>> {
-    return this.api.delete(`/question/${questionId}`)
+    return this.api.delete(`/api/question/${questionId}`)
   }
 
   getQuestion(questionId: string): Observable<ApiResponse<Question>> {
-    return this.api.get(`/question/get/${questionId}`);
+    return this.api.get(`/api/question/get/${questionId}`);
   }
 
   getAll(page = 0, pageSize = 20): Observable<ApiResponse<Question[]>> {
-    return this.api.get(`/question/get/all?page=${page}&pageSize=${pageSize}`);
+    return this.api.get(`/api/question/get/all?page=${page}&pageSize=${pageSize}`);
   }
 
   getByStudent(studentId: string | number, page = 0, pageSize = 50): Observable<ApiResponse<Question[]>> {
-    return this.api.get(`/question/get/all/${studentId}?page=${page}&pageSize=${pageSize}`);
+    return this.api.get(`/api/question/get/all/${studentId}?page=${page}&pageSize=${pageSize}`);
   }
 
   getByStatus(status: string): Observable<ApiResponse<Question[]>> {
-    return this.api.get(`/question/get/all/status?status=${status}`);
+    return this.api.get(`/api/question/get/all/status?status=${status}`);
   }
 
   getUnanswered(): Observable<ApiResponse<Question[]>> {
-    return this.api.get(`/question/get/all/unanswered`);
+    return this.api.get(`/api/question/get/all/unanswered`);
   }
 
   search(keyword: string): Observable<ApiResponse<Question[]>> {
-    return this.api.get(`/question/search?keyword=${encodeURIComponent(keyword)}`);
+    return this.api.get(`/api/question/search?keyword=${encodeURIComponent(keyword)}`);
   }
 
   addUpvote(questionId: string): Observable<ApiResponse<Question>> {
-    return this.api.post(`/question/addUpVote/${questionId}`, {});
+    return this.api.post(`/api/question/addUpVote/${questionId}`, {});
   }
 
   incrementView(questionId: string): Observable<ApiResponse<Question>> {
-    return this.api.post(`/question/incrementViewUpCount/${questionId}`, {});
+    return this.api.post(`/api/question/incrementViewUpCount/${questionId}`, {});
   }
 }
