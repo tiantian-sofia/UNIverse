@@ -38,14 +38,14 @@ public class SubmissionController {
     }
 
     @GetMapping("/{submissionId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<SubmissionDTO>> getSubmission(@PathVariable Long submissionId) {
         ApiResponse<SubmissionDTO> response = submissionService.getSubmission(submissionId);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/student/{studentId}/assignment/{assignmentId}/status")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getSubmissionStatus(
             @PathVariable Long studentId,
             @PathVariable Long assignmentId) {
@@ -54,14 +54,14 @@ public class SubmissionController {
     }
 
     @GetMapping("/student/{studentId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<SubmissionDTO>>> getStudentSubmissions(@PathVariable Long studentId) {
         ApiResponse<List<SubmissionDTO>> response = submissionService.getStudentSubmissions(studentId);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/assignment/{assignmentId}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<SubmissionDTO>>> getAssignmentSubmissions(@PathVariable Long assignmentId) {
         ApiResponse<List<SubmissionDTO>> response = submissionService.getAssignmentSubmissions(assignmentId);
         return ResponseEntity.status(response.getStatusCode()).body(response);
@@ -77,7 +77,7 @@ public class SubmissionController {
     }
 
     @PutMapping("/status/{submissionId}")
-    @PreAuthorize("hasAnyRole('DOC')")
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     public ResponseEntity<ApiResponse<SubmissionDTO>> updateSubmissionStatus(
             @PathVariable Long submissionId,
             @RequestParam String status) {
@@ -86,7 +86,7 @@ public class SubmissionController {
     }
 
     @PutMapping("/grade/{submissionId}")
-    @PreAuthorize("hasAnyRole('DOC')")
+    @PreAuthorize("hasAnyRole('DOCTOR')")
     public ResponseEntity<ApiResponse<SubmissionDTO>> updateSubmissionGrade(
             @PathVariable Long submissionId,
             @RequestParam String status,
@@ -96,7 +96,7 @@ public class SubmissionController {
     }
 
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<SubmissionDTO>>> getSubmissionsByStatus(@PathVariable String status) {
         ApiResponse<List<SubmissionDTO>> response = submissionService.getSubmissionsByStatus(status);
         return ResponseEntity.status(response.getStatusCode()).body(response);
