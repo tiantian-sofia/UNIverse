@@ -139,6 +139,13 @@ export const routes: Routes = [
         (m) => m.Questions
       ),
   },
+  {
+    path: 'student-dashboard/polls',
+    loadComponent: () =>
+      import('./features/student-pages/polls/polls').then(
+        (m) => m.Polls
+      ),
+  },
 
   // SUPERVISOR Routes
   {

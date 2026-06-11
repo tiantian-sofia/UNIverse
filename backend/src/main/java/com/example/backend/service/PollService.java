@@ -21,8 +21,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.example.backend.dto.PollAuthor;
 
 import java.time.LocalDateTime;
@@ -248,6 +248,7 @@ public class PollService {
     /**
      * Voting methods
      */
+    @Transactional
     public ApiResponse<PollDTO> vote(VotePollRequest request) {
         try {
             Optional<Poll> pollOpt = pollRepo.findById(Long.parseLong(request.getPollId()));
@@ -260,24 +261,20 @@ public class PollService {
                 return ApiResponse.badRequest("Poll has ended");
             }
 
-            if (poll.getOptions().size() < request.getSelectedOptionIndex())  return ApiResponse.badRequest("Invalid poll options");
-
+            if (request.getSelectedOptionIndex() < 0 || request.getSelectedOptionIndex() >= poll.getOptions().size()) {
+                return ApiResponse.badRequest("Invalid poll options");
+            }
 
             PollOption option = poll.getOptions().get(request.getSelectedOptionIndex());
 
-            // Verify option belongs to this poll
-            if (!option.getPoll().getId().equals(poll.getId())) {
-                return ApiResponse.badRequest("Option does not belong to this poll");
-            }
+            // Use atomic SQL update to prevent lost votes under concurrent access
+            pollOptionRepo.incrementVoteCount(option.getId());
 
-            option.setVoteCount(option.getVoteCount() + 1);
-            pollOptionRepo.save(option);
+            // Refresh entity to get updated count for the response DTO
+            pollOptionRepo.flush();
+            Poll updatedPoll = pollRepo.findById(poll.getId()).orElse(poll);
 
-            // Currently we don't check for multiple votes by the same user
-            // This can be implemented with user tracking if needed
-            // But now for simplicity we allow multiple votes
-
-            return ApiResponse.success("Vote recorded successfully", convertToDTO(poll));
+            return ApiResponse.success("Vote recorded successfully", convertToDTO(updatedPoll));
         } catch (NumberFormatException e) {
             return ApiResponse.badRequest("Invalid ID format");
         }

@@ -1,0 +1,125 @@
+<div class="container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="material-symbols-outlined logo-icon">school</span>
+      <h2 class="logo-text">UNIverse</h2>
+    </div>
+    <nav class="nav">
+      <a class="nav-link" routerLink="/student-dashboard" routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/my-courses" routerLinkActive="active">
+        <span class="material-symbols-outlined">book</span>
+        <span>My Courses</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/view-schedule" routerLinkActive="active">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span>My Schedule</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/submit-assignments" routerLinkActive="active">
+        <span class="material-symbols-outlined">assignment_turned_in</span>
+        <span>Submit Assignments</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/view-grades" routerLinkActive="active">
+        <span class="material-symbols-outlined">grade</span>
+        <span>View Grades</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/view-materials" routerLinkActive="active">
+        <span class="material-symbols-outlined">folder</span>
+        <span>View Materials</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/view-announcements" routerLinkActive="active">
+        <span class="material-symbols-outlined">campaign</span>
+        <span>Announcements</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/questions" routerLinkActive="active">
+        <span class="material-symbols-outlined">help</span>
+        <span>Questions</span>
+      </a>
+      <a class="nav-link" routerLink="/student-dashboard/polls" routerLinkActive="active">
+        <span class="material-symbols-outlined">ballot</span>
+        <span>Polls</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-link logout-link" href="javascript:void(0)" (click)="logout()">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+  <div class="main-wrapper">
+    <header class="header">
+      <div class="header-actions">
+        <div class="user-avatar"
+             style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAtoC-LETa4BflVlQ-Ke4L1wK7jtSz5aP99ABOzLi0704ZljGf5FDMgfp5f-jIvQ1BtVkL0GlLxVHAvU0XTllE38dKcebfTPb7utJ8-cAWaPGS9T27juHXLKrFw1LTJP8NOx59KeIBXL7Qkt-g60iKue6ZC44Wl-FbKOwh7oSGGYVOPzJOoTtEjZhYn3CHNWbHK4tkdoAz4uskjwlIoMIoFoe4B46z1CHJsKKPQIY1gswCW_1j7WoHfNUICaoxhoDT9NlPLKLRsqoo");'></div>
+        <div class="user-info">
+          <p class="user-name">{{ currentUser?.fullName || 'Student' }}</p>
+          <p class="user-role">{{ currentUser?.role || 'Student' }}</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="page">
+        <div class="page-header">
+          <div class="page-title">
+            <h2>Polls</h2>
+            <p class="page-subtitle">View and vote on active polls.</p>
+          </div>
+          <nav class="tabs">
+            <button [class.active]="activeTab==='all'" (click)="activeTab='all'">All</button>
+            <button [class.active]="activeTab==='active'" (click)="activeTab='active'">Active</button>
+          </nav>
+        </div>
+
+        <div class="alert" *ngIf="statusMessage" [class.success]="statusType==='success'"
+             [class.error]="statusType==='error'">
+          {{ statusMessage }}
+        </div>
+
+        <div class="search-bar">
+          <input [(ngModel)]="filterText" placeholder="Search polls..."
+                 (keydown.enter)="searchPolls()"/>
+          <button (click)="searchPolls()">Search</button>
+        </div>
+
+        <div *ngIf="isLoading" class="muted">Loading polls...</div>
+        <div *ngIf="!isLoading && filteredPolls().length===0" class="muted">No polls found.</div>
+
+        <div class="poll-list">
+          <div class="poll-card" *ngFor="let poll of filteredPolls()">
+            <div class="poll-header">
+              <h3 class="poll-question">{{ poll.pollQuestion }}</h3>
+              <span class="badge" [class.active]="poll.status==='ACTIVE'"
+                    [class.closed]="poll.status==='CLOSED'">{{ poll.status }}</span>
+            </div>
+            <div class="poll-meta">
+              <span>{{ poll.totalVotes }} total votes</span>
+              <span *ngIf="poll.endDate">Ends: {{ poll.endDate | date:'medium' }}</span>
+            </div>
+            <div class="poll-options">
+              <div class="option" *ngFor="let opt of poll.options; let i = index">
+                <div class="option-row">
+                  <button class="vote-btn"
+                          [disabled]="poll.status!=='ACTIVE' || votingPollId===poll.pollId"
+                          (click)="vote(poll, i)">
+                    <span class="material-symbols-outlined">how_to_vote</span>
+                  </button>
+                  <span class="option-text">{{ opt.optionText }}</span>
+                  <span class="option-count">{{ opt.voteCount }} votes</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="opt.votePercentage || 0"></div>
+                </div>
+                <span class="option-pct">{{ (opt.votePercentage || 0) | number:'1.0-1' }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
