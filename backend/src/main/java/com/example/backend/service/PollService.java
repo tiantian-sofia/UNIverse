@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.example.backend.dto.PollAuthor;
 
 import java.time.LocalDateTime;
@@ -248,6 +249,7 @@ public class PollService {
     /**
      * Voting methods
      */
+    @Transactional
     public ApiResponse<PollDTO> vote(VotePollRequest request) {
         try {
             Optional<Poll> pollOpt = pollRepo.findById(Long.parseLong(request.getPollId()));
@@ -260,7 +262,9 @@ public class PollService {
                 return ApiResponse.badRequest("Poll has ended");
             }
 
-            if (poll.getOptions().size() < request.getSelectedOptionIndex())  return ApiResponse.badRequest("Invalid poll options");
+            if (request.getSelectedOptionIndex() == null || poll.getOptions().size() <= request.getSelectedOptionIndex()) {
+                return ApiResponse.badRequest("Invalid poll options");
+            }
 
 
             PollOption option = poll.getOptions().get(request.getSelectedOptionIndex());
@@ -270,8 +274,11 @@ public class PollService {
                 return ApiResponse.badRequest("Option does not belong to this poll");
             }
 
-            option.setVoteCount(option.getVoteCount() + 1);
-            pollOptionRepo.save(option);
+            // Use atomic update to prevent race conditions under concurrent voting
+            pollOptionRepo.incrementVoteCount(option.getId());
+
+            // Reload the poll to get updated counts
+            poll = pollRepo.findById(Long.parseLong(request.getPollId())).get();
 
             // Currently we don't check for multiple votes by the same user
             // This can be implemented with user tracking if needed

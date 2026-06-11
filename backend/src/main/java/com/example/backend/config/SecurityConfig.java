@@ -67,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/departments/**").permitAll()
                         .requestMatchers("/supervisors/**").permitAll()
                         .requestMatchers("/api/schedule/**").permitAll()
+                        .requestMatchers("/poll/**").permitAll()
                         .requestMatchers("/api/files/download/**").authenticated()
                         .requestMatchers("/api/files/view/**").authenticated()
                         .requestMatchers("/api/files/resources/**").authenticated()

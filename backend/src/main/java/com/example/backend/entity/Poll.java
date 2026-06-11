@@ -45,6 +45,7 @@ public class Poll {
 
     // One-to-many relation to options (owning side is PollOption)
     @OneToMany(mappedBy = "poll", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<PollOption> options = new ArrayList<>();
 
     // Optional: track student voters to prevent double voting
@@ -58,6 +59,10 @@ public class Poll {
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitle() {

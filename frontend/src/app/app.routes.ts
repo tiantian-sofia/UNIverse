@@ -90,6 +90,13 @@ export const routes: Routes = [
         (m) => m.Announcements
       ),
   },
+  {
+    path: 'doctor-dashboard/manage-polls',
+    loadComponent: () =>
+      import('./features/doctor-pages/manage-polls/manage-polls').then(
+        (m) => m.ManagePolls
+      ),
+  },
 
   // STUDENT Routes
   {
@@ -137,6 +144,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/student-pages/questions/questions').then(
         (m) => m.Questions
+      ),
+  },
+  {
+    path: 'student-dashboard/view-polls',
+    loadComponent: () =>
+      import('./features/student-pages/view-polls/view-polls').then(
+        (m) => m.ViewPolls
       ),
   },
 
