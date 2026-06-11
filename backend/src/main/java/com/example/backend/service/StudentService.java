@@ -19,6 +19,8 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.dao.DataIntegrityViolationException;
+
 import com.example.backend.dto.AssignmentDTO;
 import com.example.backend.dto.CourseDTO;
 import com.example.backend.dto.GradeDTO;
@@ -240,11 +242,12 @@ public class StudentService {
     public ApiResponse<String> enrollInCourse(Long studentId, Long courseId) {
         try {
             Optional<Student> studentOpt = studentRepo.findById(studentId);
-            Optional<Course> courseOpt = courseRepo.findById(courseId);
-
             if (studentOpt.isEmpty()) {
                 return ApiResponse.notFound("Student not found");
             }
+
+            // Pessimistic lock on course row to serialize concurrent enrollments
+            Optional<Course> courseOpt = courseRepo.findByIdForUpdate(courseId);
             if (courseOpt.isEmpty()) {
                 return ApiResponse.notFound("Course not found");
             }
@@ -256,6 +259,12 @@ public class StudentService {
                 return ApiResponse.conflict("Student is already enrolled in this course");
             }
 
+            // Capacity check
+            long currentEnrollment = enrollmentRepo.countByCourse(course);
+            if (course.getCapacity() != null && currentEnrollment >= course.getCapacity()) {
+                return ApiResponse.conflict("Course has reached maximum capacity");
+            }
+
             CourseEnrollment enrollment = new CourseEnrollment();
             enrollment.setStudent(student);
             enrollment.setCourse(course);
@@ -263,6 +272,8 @@ public class StudentService {
 
             enrollmentRepo.save(enrollment);
             return ApiResponse.success("Successfully enrolled in course", null);
+        } catch (DataIntegrityViolationException e) {
+            return ApiResponse.conflict("Student is already enrolled in this course");
         } catch (Exception e) {
             return ApiResponse.internalServerError("Error enrolling in course: " + e.getMessage());
         }
