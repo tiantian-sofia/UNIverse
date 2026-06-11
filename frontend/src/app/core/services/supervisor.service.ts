@@ -53,46 +53,46 @@ export class SupervisorService {
   constructor(private api: ApiService) {}
 
   getAllSupervisors(page: number = 0, size: number = 10): Observable<ApiResponse<PaginatedResponse<SupervisorDTO>>> {
-    return this.api.get<ApiResponse<PaginatedResponse<SupervisorDTO>>>(`/supervisors?page=${page}&size=${size}`, {withCredentials: true});
+    return this.api.get<ApiResponse<PaginatedResponse<SupervisorDTO>>>(`/api/supervisors?page=${page}&size=${size}`, {withCredentials: true});
   }
 
   getSupervisorById(id: number): Observable<ApiResponse<SupervisorDTO>> {
-    return this.api.get<ApiResponse<SupervisorDTO>>(`/supervisors/${id}`, {withCredentials: true});
+    return this.api.get<ApiResponse<SupervisorDTO>>(`/api/supervisors/${id}`, {withCredentials: true});
   }
 
   getSupervisorByEmail(email: string): Observable<ApiResponse<SupervisorDTO>> {
-    return this.api.get<ApiResponse<SupervisorDTO>>(`/supervisors/email/${email}`, {withCredentials: true});
+    return this.api.get<ApiResponse<SupervisorDTO>>(`/api/supervisors/email/${email}`, {withCredentials: true});
   }
 
   createSupervisor(supervisor: any): Observable<ApiResponse<SupervisorDTO>> {
-    return this.api.post<ApiResponse<SupervisorDTO>>('/supervisors', supervisor, {withCredentials: true});
+    return this.api.post<ApiResponse<SupervisorDTO>>('/api/supervisors', supervisor, {withCredentials: true});
   }
 
   updateSupervisor(id: number, supervisor: any): Observable<ApiResponse<SupervisorDTO>> {
-    return this.api.put<ApiResponse<SupervisorDTO>>(`/supervisors/${id}`, supervisor);
+    return this.api.put<ApiResponse<SupervisorDTO>>(`/api/supervisors/${id}`, supervisor);
   }
 
   deleteSupervisor(id: number): Observable<ApiResponse<void>> {
-    return this.api.delete<ApiResponse<void>>(`/supervisors/${id}`);
+    return this.api.delete<ApiResponse<void>>(`/api/supervisors/${id}`);
   }
 
   getCoordinatedCourses(supervisorId: number): Observable<ApiResponse<any[]>> {
-    return this.api.get<ApiResponse<any[]>>(`/supervisors/${supervisorId}/coordinated-courses`, {withCredentials: true});
+    return this.api.get<ApiResponse<any[]>>(`/api/supervisors/${supervisorId}/coordinated-courses`, {withCredentials: true});
   }
 
   assignCourseToCoordinator(supervisorId: number, courseId: number): Observable<ApiResponse<string>> {
-    return this.api.post<ApiResponse<string>>(`/supervisors/${supervisorId}/courses/${courseId}`, {}, {withCredentials: true});
+    return this.api.post<ApiResponse<string>>(`/api/supervisors/${supervisorId}/courses/${courseId}`, {}, {withCredentials: true});
   }
 
   updateCourseStatus(courseId: number, status: string): Observable<ApiResponse<any>> {
-    return this.api.patch<ApiResponse<any>>(`/supervisors/courses/${courseId}/status?status=${status}`, {});
+    return this.api.patch<ApiResponse<any>>(`/api/supervisors/courses/${courseId}/status?status=${status}`, {});
   }
 
   getSystemPerformance(): Observable<ApiResponse<PerformanceMetrics>> {
-    return this.api.get<ApiResponse<PerformanceMetrics>>('/supervisors/performance/metrics', {withCredentials: true});
+    return this.api.get<ApiResponse<PerformanceMetrics>>('/api/supervisors/performance/metrics', {withCredentials: true});
   }
 
   getDashboardStats(): Observable<ApiResponse<DashboardStats>> {
-    return this.api.get<ApiResponse<DashboardStats>>('/supervisors/stats', {withCredentials: true});
+    return this.api.get<ApiResponse<DashboardStats>>('/api/supervisors/stats', {withCredentials: true});
   }
 }

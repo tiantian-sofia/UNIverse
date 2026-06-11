@@ -57,15 +57,15 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login").permitAll()
-                        // Allow creating students
-                        .requestMatchers("/students").permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
+                        // Allow creating students (registration only)
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/students").permitAll()
                         .requestMatchers("/api/courses/**").permitAll()
                         .requestMatchers("/api/doctors/register").permitAll()
                         .requestMatchers("/api/doctors/check-email/**").permitAll()
                         .requestMatchers("/api/doctors/**").permitAll()
-                        .requestMatchers("/departments/**").permitAll()
-                        .requestMatchers("/supervisors/**").permitAll()
+                        .requestMatchers("/api/departments/**").permitAll()
+                        .requestMatchers("/api/supervisors/**").permitAll()
                         .requestMatchers("/api/schedule/**").permitAll()
                         .requestMatchers("/api/files/download/**").authenticated()
                         .requestMatchers("/api/files/view/**").authenticated()

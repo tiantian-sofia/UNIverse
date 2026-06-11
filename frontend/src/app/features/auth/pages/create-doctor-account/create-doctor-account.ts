@@ -55,7 +55,7 @@ export class CreateDoctorAccount implements OnInit {
     }
 
     loadDepartments(): void {
-        this.http.get<Department[]>('http://localhost:8080/departments')
+        this.http.get<Department[]>('http://localhost:8080/api/departments')
             .subscribe({
                 next: (data) => {
                     this.departments = data;

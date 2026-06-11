@@ -35,7 +35,7 @@ export class AuthService {
    */
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${this.baseUrl}/auth/login`, credentials, { withCredentials: true })
+      .post<LoginResponse>(`${this.baseUrl}/api/auth/login`, credentials, { withCredentials: true })
       .pipe(
         tap((response) => {
           if (response && response.statusCode === 200 && response.data) {
@@ -52,7 +52,7 @@ export class AuthService {
    */
   registerStudent(data: RegisterStudentRequest): Observable<RegisterStudentRequest> {
     return this.http.post<RegisterStudentRequest>(
-      `${this.baseUrl}/students`,
+      `${this.baseUrl}/api/students`,
       {
         ...data
       },
@@ -65,7 +65,7 @@ export class AuthService {
    * Signup new user (generic)
    */
   signup(data: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/auth/signup`, data);
+    return this.http.post(`${this.baseUrl}/api/auth/signup`, data);
   }
 
   /**
