@@ -4,6 +4,8 @@ import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,6 +19,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
 //    @Bean
@@ -57,21 +60,15 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // --- Public endpoints (must stay open) ---
                         .requestMatchers("/auth/login").permitAll()
-                        // Allow creating students
-                        .requestMatchers("/students").permitAll()
-                        .requestMatchers("/api/courses/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/students").permitAll()
                         .requestMatchers("/api/doctors/register").permitAll()
                         .requestMatchers("/api/doctors/check-email/**").permitAll()
-                        .requestMatchers("/api/doctors/**").permitAll()
                         .requestMatchers("/departments/**").permitAll()
-                        .requestMatchers("/supervisors/**").permitAll()
-                        .requestMatchers("/api/schedule/**").permitAll()
-                        .requestMatchers("/api/files/download/**").authenticated()
-                        .requestMatchers("/api/files/view/**").authenticated()
-                        .requestMatchers("/api/files/resources/**").authenticated()
-                        .requestMatchers("/api/files/view-resource/**").authenticated()
-                        .requestMatchers("/api/files/upload/**").authenticated()
+
+                        // --- Everything else requires authentication ---
+                        // Method-level @PreAuthorize further restricts by role
                         .anyRequest().authenticated()
                 )
                 // Add this line to allow Insomnia to use "Basic Auth"

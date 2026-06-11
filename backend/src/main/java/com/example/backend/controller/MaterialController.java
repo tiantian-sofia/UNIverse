@@ -25,14 +25,14 @@ public class MaterialController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<MaterialDTO>> getMaterialById(@PathVariable Long id) {
         ApiResponse<MaterialDTO> response = materialService.getMaterialById(id);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/course/{courseId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<MaterialDTO>>> getMaterialsByCourse(
             @PathVariable Long courseId) {
         ApiResponse<List<MaterialDTO>> response = materialService.getMaterialsByCourse(courseId);
@@ -40,14 +40,14 @@ public class MaterialController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<MaterialDTO>>> getAllMaterials() {
         ApiResponse<List<MaterialDTO>> response = materialService.getAllMaterials();
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/course/{courseId}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<MaterialDTO>> uploadMaterial(
             @PathVariable Long courseId,
             @RequestParam("file") MultipartFile file,
@@ -59,7 +59,7 @@ public class MaterialController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<MaterialDTO>> updateMaterial(
             @PathVariable Long id,
             @Valid @RequestBody MaterialDTO materialDTO) {
@@ -68,7 +68,7 @@ public class MaterialController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Void>> deleteMaterial(@PathVariable Long id) {
         ApiResponse<Void> response = materialService.deleteMaterial(id);
         return ResponseEntity.status(response.getStatusCode()).body(response);

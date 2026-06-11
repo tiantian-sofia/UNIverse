@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -34,6 +35,7 @@ public class SupervisorController {
     private SupervisorService supervisorService;
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Page<SupervisorDTO>>> getAllSupervisors(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -43,24 +45,28 @@ public class SupervisorController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<SupervisorDTO>> getSupervisorById(@PathVariable Long id) {
         ApiResponse<SupervisorDTO> response = supervisorService.getSupervisorById(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/email/{email}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<SupervisorDTO>> getSupervisorByEmail(@PathVariable String email) {
         ApiResponse<SupervisorDTO> response = supervisorService.getSupervisorByEmail(email);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<SupervisorDTO>> createSupervisor(@RequestBody SupervisorDTO supervisorDTO) {
         ApiResponse<SupervisorDTO> response = supervisorService.registerSupervisor(supervisorDTO);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<SupervisorDTO>> updateSupervisor(
             @PathVariable Long id,
             @RequestBody SupervisorDTO supervisorDTO) {
@@ -69,18 +75,21 @@ public class SupervisorController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<Void>> deleteSupervisor(@PathVariable Long id) {
         ApiResponse<Void> response = supervisorService.deleteSupervisor(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/{id}/coordinated-courses")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getCoordinatedCourses(@PathVariable Long id) {
         ApiResponse<List<CourseDTO>> response = supervisorService.getCoordinatedCourses(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping("/{id}/courses/{courseId}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<String>> assignCourseToCoordinator(
             @PathVariable Long id,
             @PathVariable Long courseId) {
@@ -89,6 +98,7 @@ public class SupervisorController {
     }
 
     @PatchMapping("/courses/{courseId}/status")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<CourseDTO>> updateCourseStatus(
             @PathVariable Long courseId,
             @RequestParam String status) {
@@ -97,12 +107,14 @@ public class SupervisorController {
     }
 
     @GetMapping("/performance/metrics")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<PerformanceMetricsDTO>> getSystemPerformance() {
         ApiResponse<PerformanceMetricsDTO> response = supervisorService.getSystemPerformance();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/stats")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<DashboardStatsDTO>> getDashboardStats() {
         ApiResponse<DashboardStatsDTO> response = supervisorService.getDashboardStats();
         return new ResponseEntity<>(response, HttpStatus.OK);

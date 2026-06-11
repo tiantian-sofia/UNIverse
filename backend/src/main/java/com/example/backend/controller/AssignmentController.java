@@ -25,14 +25,14 @@ public class AssignmentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<AssignmentDTO>> getAssignmentById(@PathVariable Long id) {
         ApiResponse<AssignmentDTO> response = assignmentService.getAssignmentById(id);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/course/{courseId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<AssignmentDTO>>> getAssignmentsByCourse(
             @PathVariable Long courseId) {
         ApiResponse<List<AssignmentDTO>> response = assignmentService.getAssignmentsByCourse(courseId);
@@ -40,21 +40,21 @@ public class AssignmentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<AssignmentDTO>>> getAllAssignmentsByDueDate() {
         ApiResponse<List<AssignmentDTO>> response = assignmentService.getAssignmentsByDueDate();
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}/submissions/count")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Long>> getSubmissionCount(@PathVariable Long id) {
         ApiResponse<Long> response = assignmentService.getSubmissionCount(id);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/course/{courseId}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<AssignmentDTO>> createAssignment(
             @PathVariable Long courseId,
             @RequestParam String title,
@@ -67,7 +67,7 @@ public class AssignmentController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<AssignmentDTO>> updateAssignment(
             @PathVariable Long id,
             @Valid @RequestBody AssignmentDTO assignmentDTO) {
@@ -76,7 +76,7 @@ public class AssignmentController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Void>> deleteAssignment(@PathVariable Long id) {
         ApiResponse<Void> response = assignmentService.deleteAssignment(id);
         return ResponseEntity.status(response.getStatusCode()).body(response);

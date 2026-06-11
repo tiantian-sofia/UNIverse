@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,6 +32,7 @@ public class CourseController {
     private CourseService courseService;
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getAllCourses(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -40,36 +42,42 @@ public class CourseController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<CourseDTO>> getCourseById(@PathVariable Long id) {
         ApiResponse<CourseDTO> response = courseService.getCourseById(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/code/{code}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<CourseDTO>> getCourseByCode(@PathVariable String code) {
         ApiResponse<CourseDTO> response = courseService.getCourseByCode(code);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/semester/{semester}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getCoursesBySemester(@PathVariable String semester) {
         ApiResponse<List<CourseDTO>> response = courseService.getCoursesBySemester(semester);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/department/{departmentId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getCoursesByDepartment(@PathVariable Long departmentId) {
         ApiResponse<List<CourseDTO>> response = courseService.getCoursesByDepartment(departmentId);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<CourseDTO>> createCourse(@RequestBody CourseDTO courseDTO) {
         ApiResponse<CourseDTO> response = courseService.createCourse(courseDTO);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<CourseDTO>> updateCourse(
             @PathVariable Long id,
             @RequestBody CourseDTO courseDTO) {
@@ -78,12 +86,14 @@ public class CourseController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable Long id) {
         ApiResponse<Void> response = courseService.deleteCourse(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/search")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> searchCourses(
             @RequestParam String name) {
         ApiResponse<List<CourseDTO>> response = courseService.searchCourses(name);
@@ -91,6 +101,7 @@ public class CourseController {
     }
 
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<CourseDTO>> updateCourseStatus(
             @PathVariable Long id,
             @RequestParam String status) {
@@ -99,6 +110,7 @@ public class CourseController {
     }
 
     @GetMapping("/{id}/enrollments")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<CourseEnrollmentDTO>>> getCourseEnrollments(@PathVariable Long id) {
         ApiResponse<List<CourseEnrollmentDTO>> response = courseService.getCourseEnrollments(id);
 

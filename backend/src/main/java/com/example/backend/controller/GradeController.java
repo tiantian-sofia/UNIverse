@@ -22,7 +22,7 @@ public class GradeController {
     }
 
     @GetMapping("/student/{studentId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<GradeDTO>>> getStudentGrades(
             @PathVariable Long studentId) {
         ApiResponse<List<GradeDTO>> response = gradeService.getStudentGrades(studentId);
@@ -30,7 +30,7 @@ public class GradeController {
     }
 
     @GetMapping("/student/{studentId}/course/{courseId}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<GradeDTO>>> getCourseGrades(
             @PathVariable Long studentId,
             @PathVariable Long courseId) {
@@ -39,14 +39,14 @@ public class GradeController {
     }
 
     @GetMapping("/student/{studentId}/average")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Double>> getAverageGrade(@PathVariable Long studentId) {
         ApiResponse<Double> response = gradeService.getAverageGrade(studentId);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/student/{studentId}/course/{courseId}/average")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<Double>> getCourseAverageGrade(
             @PathVariable Long studentId,
             @PathVariable Long courseId) {
@@ -55,7 +55,7 @@ public class GradeController {
     }
 
     @GetMapping("/student/{studentId}/status/{status}")
-    @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('STUDENT', 'DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<GradeDTO>>> getGradesByStatus(
             @PathVariable Long studentId,
             @PathVariable String status) {
@@ -64,7 +64,7 @@ public class GradeController {
     }
 
     @PutMapping("/submission/{submissionId}")
-    @PreAuthorize("hasAnyRole('DOC', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<GradeDTO>> updateGrade(
             @PathVariable Long submissionId,
             @RequestParam String grade,

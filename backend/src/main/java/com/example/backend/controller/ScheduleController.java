@@ -3,6 +3,7 @@ package com.example.backend.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,6 +26,7 @@ public class ScheduleController {
     }
 
     @PostMapping("/generate")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<?> generateTimetable(@RequestBody TimetableRequest request) {
         try {
             System.out.println("=========================================");
@@ -49,6 +51,7 @@ public class ScheduleController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<Schedule>> getSchedule(
             @RequestParam(defaultValue = "Fall 2024") String semester,
             @RequestParam(required = false) String academicYear) {
@@ -56,16 +59,19 @@ public class ScheduleController {
     }
 
     @PostMapping("/manual")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<Schedule> addManualSlot(@RequestBody Schedule schedule) {
         return ResponseEntity.ok(scheduleService.addManualSlot(schedule));
     }
 
     @org.springframework.web.bind.annotation.PutMapping("/manual/{id}")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<Schedule> updateManualSlot(@org.springframework.web.bind.annotation.PathVariable Long id, @RequestBody Schedule schedule) {
         return ResponseEntity.ok(scheduleService.updateManualSlot(id, schedule));
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SUPERVISOR')")
     public ResponseEntity<Void> deleteSlot(@org.springframework.web.bind.annotation.PathVariable Long id) {
         scheduleService.deleteSlot(id);
         return ResponseEntity.noContent().build();

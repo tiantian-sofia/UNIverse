@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +40,7 @@ public class DoctorController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Page<DoctorDTO>>> getAllDoctors(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -48,12 +50,14 @@ public class DoctorController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DoctorDTO>> getDoctorById(@PathVariable Long id) {
         ApiResponse<DoctorDTO> response = doctorService.getDoctorById(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/email/{email}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DoctorDTO>> getDoctorByEmail(@PathVariable String email) {
         ApiResponse<DoctorDTO> response = doctorService.getDoctorByEmail(email);
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -68,12 +72,14 @@ public class DoctorController {
 
 
     @PostMapping
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<DoctorDTO>> createDoctor(@RequestBody DoctorDTO doctorDTO) {
         ApiResponse<DoctorDTO> response = doctorService.registerDoctor(doctorDTO);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<DoctorDTO>> updateDoctor(
             @PathVariable Long id,
             @RequestBody DoctorDTO doctorDTO) {
@@ -82,18 +88,21 @@ public class DoctorController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<Void>> deleteDoctor(@PathVariable Long id) {
         ApiResponse<Void> response = doctorService.deleteDoctor(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/{id}/courses")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getDoctorCourses(@PathVariable Long id) {
         ApiResponse<List<CourseDTO>> response = doctorService.getDoctorCourses(id);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping("/{id}/courses/{courseId}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<String>> assignCourseToDDoctor(
             @PathVariable Long id,
             @PathVariable Long courseId) {
