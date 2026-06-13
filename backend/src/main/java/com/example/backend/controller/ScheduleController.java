@@ -2,6 +2,8 @@ package com.example.backend.controller;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +20,8 @@ import com.example.backend.service.ScheduleService;
 @RequestMapping("/api/schedule")
 public class ScheduleController {
 
+    private static final Logger log = LoggerFactory.getLogger(ScheduleController.class);
+
     private final ScheduleService scheduleService;
 
     public ScheduleController(ScheduleService scheduleService) {
@@ -25,27 +29,11 @@ public class ScheduleController {
     }
 
     @PostMapping("/generate")
-    public ResponseEntity<?> generateTimetable(@RequestBody TimetableRequest request) {
-        try {
-            System.out.println("=========================================");
-            System.out.println("Timetable Generation Request Received");
-            System.out.println("Semester: " + request.getSemester());
-            System.out.println("Academic Year: " + request.getAcademicYear());
-            System.out.println("Course IDs: " + request.getCourseIds());
-            System.out.println("Rooms: " + request.getRooms());
-            System.out.println("Days: " + request.getDays());
-            System.out.println("Time Slots: " + request.getTimeSlots());
-            System.out.println("=========================================");
-            
-            List<Schedule> schedule = scheduleService.generateTimetable(request);
-            return ResponseEntity.ok(schedule);
-        } catch (Exception e) {
-            System.err.println("TIMETABLE GENERATION ERROR:");
-            e.printStackTrace();
-            return ResponseEntity.status(500)
-                .body(java.util.Map.of("message", e.getMessage() != null ? e.getMessage() : "Unknown error", 
-                                       "error", e.getClass().getSimpleName()));
-        }
+    public ResponseEntity<List<Schedule>> generateTimetable(@RequestBody TimetableRequest request) {
+        log.info("Timetable generation request: semester={}, year={}, courses={}",
+                request.getSemester(), request.getAcademicYear(), request.getCourseIds());
+        List<Schedule> schedule = scheduleService.generateTimetable(request);
+        return ResponseEntity.ok(schedule);
     }
 
     @GetMapping

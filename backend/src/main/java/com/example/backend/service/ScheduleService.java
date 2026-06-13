@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.example.backend.dto.request.TimetableRequest;
@@ -18,6 +20,8 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class ScheduleService {
+
+    private static final Logger log = LoggerFactory.getLogger(ScheduleService.class);
 
     private final ScheduleRepo scheduleRepo;
     private final CourseRepo courseRepo;
@@ -42,24 +46,24 @@ public class ScheduleService {
 
         // 2. Fetch all courses
         List<Course> courses = courseRepo.findAllById(request.getCourseIds());
-        System.out.println("[TIMETABLE GEN] Requested course IDs: " + request.getCourseIds());
-        System.out.println("[TIMETABLE GEN] Found " + courses.size() + " courses in DB");
+        log.debug("Requested course IDs: {}", request.getCourseIds());
+        log.debug("Found {} courses in DB", courses.size());
         for (Course c : courses) {
-            System.out.println("  - Course: " + c.getCourseCode() + " (ID: " + c.getId() + "), Doctors: " + c.getDoctors().size());
+            log.debug("  Course: {} (ID: {}), Doctors: {}", c.getCourseCode(), c.getId(), c.getDoctors().size());
         }
 
         // 3. SMART DAY DISTRIBUTION
         // Calculate required days based on course count
         int requiredDays = calculateRequiredDays(courses.size());
-        System.out.println("[SMART SCHEDULING] Course count: " + courses.size() + " → Required days: " + requiredDays);
+        log.debug("Course count: {} -> Required days: {}", courses.size(), requiredDays);
         
         // Randomly select days from available days
         List<String> selectedDays = selectRandomDays(requiredDays, request.getDays());
-        System.out.println("[SMART SCHEDULING] Selected days (random): " + selectedDays);
+        log.debug("Selected days (random): {}", selectedDays);
         
         // Limit time slots to 5 per day (max capacity)
         List<String> limitedTimeSlots = request.getTimeSlots().subList(0, Math.min(5, request.getTimeSlots().size()));
-        System.out.println("[SMART SCHEDULING] Time slots limited to " + limitedTimeSlots.size() + ": " + limitedTimeSlots);
+        log.debug("Time slots limited to {}: {}", limitedTimeSlots.size(), limitedTimeSlots);
         
         // 4. Setup CSP Variables and Domains
         List<CSPVariable> variables = new ArrayList<>();
@@ -73,20 +77,17 @@ public class ScheduleService {
                 }
             }
         }
-        System.out.println("[TIMETABLE GEN] Created " + allSlots.size() + " total time slots");
-        System.out.println("  Selected Days: " + selectedDays);
-        System.out.println("  Limited Times: " + limitedTimeSlots);
-        System.out.println("  Rooms: " + request.getRooms());
+        log.debug("Created {} total time slots, Days: {}, Times: {}, Rooms: {}",
+                allSlots.size(), selectedDays, limitedTimeSlots, request.getRooms());
 
         // ROUND-ROBIN DAY ASSIGNMENT for even distribution
-        System.out.println("[ROUND-ROBIN] Assigning courses to days evenly...");
+        log.debug("Assigning courses to days evenly (round-robin)...");
         int courseIndex = 0;
         for (Course course : courses) {
-            // Assign this course to a specific day using round-robin
             int dayIndex = courseIndex % selectedDays.size();
             String assignedDay = selectedDays.get(dayIndex);
-            
-            System.out.println("  - Course " + course.getCourseCode() + " → " + assignedDay + " (round-robin " + (courseIndex + 1) + ")");
+
+            log.debug("  Course {} -> {} (round-robin {})", course.getCourseCode(), assignedDay, courseIndex + 1);
             
             // Create domain with ONLY the assigned day (forcing round-robin distribution)
             List<TimeSlot> variableDomain = new ArrayList<>();
@@ -100,9 +101,9 @@ public class ScheduleService {
             if (request.getFixedRooms() != null && request.getFixedRooms().containsKey(course.getId())) {
                 String fixedRoom = request.getFixedRooms().get(course.getId());
                 variableDomain.removeIf(slot -> !slot.room.equals(fixedRoom));
-                System.out.println("    → Fixed to room " + fixedRoom + ", domain size: " + variableDomain.size());
+                log.debug("    Fixed to room {}, domain size: {}", fixedRoom, variableDomain.size());
             } else {
-                System.out.println("    → Domain size: " + variableDomain.size());
+                log.debug("    Domain size: {}", variableDomain.size());
             }
 
             variables.add(new CSPVariable(course, variableDomain));
@@ -112,15 +113,15 @@ public class ScheduleService {
         // 5. Load existing schedules from OTHER years to check for global conflicts
         // We need to check against ALL schedules for the same semester, excluding the current academic year we are generating
         List<Schedule> existingSchedules = scheduleRepo.findBySemester(request.getSemester());
-        System.out.println("[TIMETABLE GEN] Found " + existingSchedules.size() + " existing schedules for semester " + request.getSemester());
+        log.debug("Found {} existing schedules for semester {}", existingSchedules.size(), request.getSemester());
         // Remove ones we just deleted (though delete happens on DB, this list might be stale if fetched before, but here we fetch after delete? No, flush likely needed or just filter)
         // Actually, since we called deleteBySemesterAndAcademicYear, findBySemester will return remaining years.
         
         // 5. Backtracking Search
         Map<Long, TimeSlot> assignment = new HashMap<>();
-        System.out.println("[TIMETABLE GEN] Starting backtracking search for " + variables.size() + " courses...");
+        log.debug("Starting backtracking search for {} courses...", variables.size());
         if (backtrackingSearch(variables, assignment, existingSchedules)) {
-            System.out.println("[TIMETABLE GEN] SUCCESS! Generated schedule for " + assignment.size() + " courses");
+            log.debug("SUCCESS! Generated schedule for {} courses", assignment.size());
             // Save Schedule
             List<Schedule> generatedSchedule = new ArrayList<>();
             for (Map.Entry<Long, TimeSlot> entry : assignment.entrySet()) {
@@ -131,11 +132,11 @@ public class ScheduleService {
 
                 Schedule s = new Schedule(c, slot.room, slot.day, slot.time, endTime, request.getSemester(), academicYear);
                 generatedSchedule.add(s);
-                System.out.println("  - Scheduled: " + c.getCourseCode() + " on " + slot.day + " at " + slot.time + " in " + slot.room);
+                log.debug("  Scheduled: {} on {} at {} in {}", c.getCourseCode(), slot.day, slot.time, slot.room);
             }
             return scheduleRepo.saveAll(generatedSchedule);
         } else {
-            System.out.println("[TIMETABLE GEN] FAILED! Could only assign " + assignment.size() + " out of " + variables.size() + " courses");
+            log.warn("FAILED! Could only assign {} out of {} courses", assignment.size(), variables.size());
             throw new RuntimeException("Could not generate a valid timetable with given constraints.");
         }
     }

@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,7 +34,7 @@ public class DoctorController {
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<DoctorDTO>> registerDoctor(@RequestBody DoctorRegistrationDTO dto) {
         ApiResponse<DoctorDTO> response = doctorService.registerNewDoctor(dto);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping
@@ -44,19 +43,19 @@ public class DoctorController {
             @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         ApiResponse<Page<DoctorDTO>> response = doctorService.getAllDoctors(pageable);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<DoctorDTO>> getDoctorById(@PathVariable Long id) {
         ApiResponse<DoctorDTO> response = doctorService.getDoctorById(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/email/{email}")
     public ResponseEntity<ApiResponse<DoctorDTO>> getDoctorByEmail(@PathVariable String email) {
         ApiResponse<DoctorDTO> response = doctorService.getDoctorByEmail(email);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     // Check if email is available (not registered)
@@ -70,7 +69,7 @@ public class DoctorController {
     @PostMapping
     public ResponseEntity<ApiResponse<DoctorDTO>> createDoctor(@RequestBody DoctorDTO doctorDTO) {
         ApiResponse<DoctorDTO> response = doctorService.registerDoctor(doctorDTO);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PutMapping("/{id}")
@@ -78,19 +77,19 @@ public class DoctorController {
             @PathVariable Long id,
             @RequestBody DoctorDTO doctorDTO) {
         ApiResponse<DoctorDTO> response = doctorService.updateDoctor(id, doctorDTO);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteDoctor(@PathVariable Long id) {
         ApiResponse<Void> response = doctorService.deleteDoctor(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}/courses")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getDoctorCourses(@PathVariable Long id) {
         ApiResponse<List<CourseDTO>> response = doctorService.getDoctorCourses(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/{id}/courses/{courseId}")
@@ -98,6 +97,6 @@ public class DoctorController {
             @PathVariable Long id,
             @PathVariable Long courseId) {
         ApiResponse<String> response = doctorService.assignCourseToDOctor(id, courseId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 }

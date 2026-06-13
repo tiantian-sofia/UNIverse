@@ -47,6 +47,7 @@ com/example/backend/repository/QuestionRepo.class
 com/example/backend/repository/CourseRepo.class
 com/example/backend/dto/FileUploadResponse.class
 com/example/backend/dto/GradeDTO.class
+com/example/backend/exception/GlobalExceptionHandler.class
 com/example/backend/dto/request/GenerateTimetableRequest.class
 com/example/backend/entity/Grade.class
 com/example/backend/dto/request/RegisterTARequest.class

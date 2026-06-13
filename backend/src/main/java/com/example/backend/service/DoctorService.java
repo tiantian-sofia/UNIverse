@@ -19,10 +19,14 @@ import com.example.backend.entity.Doctor;
 import com.example.backend.repository.CourseRepo;
 import com.example.backend.repository.DepartmentRepo;
 import com.example.backend.repository.DoctorRepo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class DoctorService {
+
+    private static final Logger log = LoggerFactory.getLogger(DoctorService.class);
 
     private final DoctorRepo doctorRepo;
     private final CourseRepo courseRepo;
@@ -69,7 +73,7 @@ public class DoctorService {
             return ApiResponse.created("Doctor registered successfully", convertToDTO(savedDoctor));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Registration failed for email {}: {}", dto.getEmail(), e.getMessage(), e);
             return ApiResponse.internalServerError("Registration failed: " + e.getMessage());
         }
     }
@@ -144,7 +148,7 @@ public class DoctorService {
             // CRITICAL: Set password - MUST NOT BE NULL
             String password = request.getPassword();
             if (password == null || password.trim().isEmpty()) {
-                System.err.println("WARNING: Password is null/empty! Using default password.");
+                log.warn("Password is null/empty for doctor registration, using default password");
                 password = "Change@123"; // Default password if not provided
             }
             doctor.setHashedPassword(password); // TODO: Hash this in production!

@@ -14,6 +14,8 @@ import com.example.backend.repository.AnnouncementRepo;
 import com.example.backend.repository.CourseRepo;
 import com.example.backend.repository.DoctorRepo;
 import com.example.backend.repository.SupervisorRepo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -31,6 +33,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AnnouncementService {
+
+    private static final Logger log = LoggerFactory.getLogger(AnnouncementService.class);
 
     private final AnnouncementRepo announcementRepo;
     private final CourseRepo courseRepo;
@@ -161,8 +165,8 @@ public class AnnouncementService {
      */
     public ApiResponse<AnnouncementDTO> deleteAnnouncement(AnnouncementAuthor author, AnnouncementDTO announcementDTO) {
         try {
-            System.out.println(announcementDTO);
-            System.out.println(author);
+            log.debug("Deleting announcement: {}", announcementDTO);
+            log.debug("Author: {}", author);
             Optional<Announcement> announcementOpt = announcementRepo.findById(Long.parseLong(announcementDTO.getAnnouncementId()));
             if (announcementOpt.isEmpty()) return ApiResponse.badRequest("Announcement not found");
 
@@ -340,7 +344,7 @@ public class AnnouncementService {
                     }
                     return ApiResponse.success(null);
                 } catch (Exception e) {
-                    System.err.println("Error accessing DoctorDTO: " + e.getMessage());
+                    log.error("Error accessing DoctorDTO: {}", e.getMessage(), e);
                     throw e;
                 }
             }
@@ -357,23 +361,20 @@ public class AnnouncementService {
                     }
                     return ApiResponse.success(null);
                 } catch (Exception e) {
-                    System.err.println("Error accessing SupervisorDTO: " + e.getMessage());
+                    log.error("Error accessing SupervisorDTO: {}", e.getMessage(), e);
                     throw e;
                 }
             }
             
             // If we reach here, the author type is not supported
-            System.err.println("Invalid author type: " + targetClass.getName());
-            System.err.println("Author proxy class: " + author.getClass().getName());
-            System.err.println("Author interfaces: " + Arrays.toString(author.getClass().getInterfaces()));
+            log.warn("Invalid author type: {}, proxy class: {}", targetClass.getName(), author.getClass().getName());
             return ApiResponse.unauthorized("Invalid author type. Please ensure you're logged in correctly.");
         }
         catch (NumberFormatException e) {
             return ApiResponse.badRequest("Invalid author ID format");
         }
         catch (Exception e) {
-            System.err.println("Error verifying announcement ownership: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error verifying announcement ownership: {}", e.getMessage(), e);
             return ApiResponse.serviceUnavailable("Error verifying ownership");
         }
     }

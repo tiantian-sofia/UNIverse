@@ -5,7 +5,6 @@ import com.example.backend.dto.PostDTO;
 import com.example.backend.dto.request.CreatePostRequest;
 import com.example.backend.dto.response.ApiResponse;
 import com.example.backend.service.PostService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -27,10 +26,7 @@ public class PostController {
             @AuthenticationPrincipal Object postAuthorDTO,
             @RequestBody CreatePostRequest createPostRequest) {
         ApiResponse<?> response = postService.createPost((PostAuthor) postAuthorDTO, createPostRequest);
-        if (response.isSuccess()) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     // Post modification end points
@@ -40,10 +36,7 @@ public class PostController {
             @AuthenticationPrincipal Object postAuthorDTO,
             @RequestBody PostDTO postDTO) {
         ApiResponse<PostDTO> response = postService.updatePost((PostAuthor) postAuthorDTO, postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/{postId}/likes/add")
@@ -53,10 +46,7 @@ public class PostController {
         PostDTO postDTO = new PostDTO();
         postDTO.setPostId(postId);
         ApiResponse<PostDTO> response = postService.addLike(postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/{postId}/likes/remove")
@@ -66,10 +56,7 @@ public class PostController {
         PostDTO postDTO = new PostDTO();
         postDTO.setPostId(postId);
         ApiResponse<PostDTO> response = postService.removeLike(postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -84,10 +71,7 @@ public class PostController {
         PostDTO postDTO = new PostDTO();
         postDTO.setPostId(postId);
         ApiResponse<PostDTO> response = postService.addComment(comment, postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/{postId}/comments/remove")
@@ -98,10 +82,7 @@ public class PostController {
         PostDTO postDTO = new PostDTO();
         postDTO.setPostId(postId);
         ApiResponse<PostDTO> response = postService.removeComment(comment, postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @DeleteMapping("/{postId}/delete")
@@ -111,10 +92,7 @@ public class PostController {
         PostDTO postDTO = new PostDTO();
         postDTO.setPostId(postId);
         ApiResponse<PostDTO> response = postService.deletePost((PostAuthor) postAuthorDTO, postDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -126,10 +104,7 @@ public class PostController {
             @AuthenticationPrincipal Object postAuthorDTO,
             @PathVariable String postId) {
         ApiResponse<PostDTO> response = postService.getPost(postId);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/getAll")

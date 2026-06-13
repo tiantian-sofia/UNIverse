@@ -5,6 +5,7 @@ import com.example.backend.dto.response.ApiResponse;
 import com.example.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,18 +20,10 @@ public class AuthController {
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
-// Add this part (withCredentials) such that angular accept the session cookie
-//    login(email: string, password: string, role: string) {
-//        return this.http.post(
-//                "http://localhost:8080/auth/login",
-//                { email, password, role },
-//                { withCredentials: true }    // IMPORTANT
-//  );
-//    }
-
 
     @PostMapping("/login")
-    ApiResponse<?> login(@RequestBody LoginRequest loginRequest , HttpServletRequest request, HttpServletResponse response) {
-        return authService.login(loginRequest , request, response);
+    ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest loginRequest , HttpServletRequest request, HttpServletResponse response) {
+        ApiResponse<?> result = authService.login(loginRequest , request, response);
+        return ResponseEntity.status(result.getStatusCode()).body(result);
     }
 }

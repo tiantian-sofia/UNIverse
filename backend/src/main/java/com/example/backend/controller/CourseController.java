@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,37 +35,37 @@ public class CourseController {
             @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         ApiResponse<List<CourseDTO>> response = courseService.getAllCourses(pageable);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CourseDTO>> getCourseById(@PathVariable Long id) {
         ApiResponse<CourseDTO> response = courseService.getCourseById(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/code/{code}")
     public ResponseEntity<ApiResponse<CourseDTO>> getCourseByCode(@PathVariable String code) {
         ApiResponse<CourseDTO> response = courseService.getCourseByCode(code);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/semester/{semester}")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getCoursesBySemester(@PathVariable String semester) {
         ApiResponse<List<CourseDTO>> response = courseService.getCoursesBySemester(semester);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/department/{departmentId}")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getCoursesByDepartment(@PathVariable Long departmentId) {
         ApiResponse<List<CourseDTO>> response = courseService.getCoursesByDepartment(departmentId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping
     public ResponseEntity<ApiResponse<CourseDTO>> createCourse(@RequestBody CourseDTO courseDTO) {
         ApiResponse<CourseDTO> response = courseService.createCourse(courseDTO);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PutMapping("/{id}")
@@ -74,20 +73,20 @@ public class CourseController {
             @PathVariable Long id,
             @RequestBody CourseDTO courseDTO) {
         ApiResponse<CourseDTO> response = courseService.updateCourse(id, courseDTO);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable Long id) {
         ApiResponse<Void> response = courseService.deleteCourse(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> searchCourses(
             @RequestParam String name) {
         ApiResponse<List<CourseDTO>> response = courseService.searchCourses(name);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/status")
@@ -95,14 +94,12 @@ public class CourseController {
             @PathVariable Long id,
             @RequestParam String status) {
         ApiResponse<CourseDTO> response = courseService.updateCourseStatus(id, status);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}/enrollments")
     public ResponseEntity<ApiResponse<List<CourseEnrollmentDTO>>> getCourseEnrollments(@PathVariable Long id) {
         ApiResponse<List<CourseEnrollmentDTO>> response = courseService.getCourseEnrollments(id);
-
-        HttpStatus status = response.isSuccess() ? HttpStatus.OK : HttpStatus.NOT_FOUND;
-        return new ResponseEntity<>(response, status);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 }

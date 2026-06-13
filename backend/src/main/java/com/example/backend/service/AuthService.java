@@ -31,12 +31,15 @@ import com.example.backend.repository.StudentRepo;
 import com.example.backend.repository.StudentRepresentativeRepo;
 import com.example.backend.repository.SupervisorRepo;
 import com.example.backend.repository.TeachingAssistantRepo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class AuthService {
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private final PasswordEncoder passwordEncoder ;
     private final StudentRepo studentRepo ;
     private final StudentRepresentativeRepo studentRepresentativeRepo ;
@@ -184,17 +187,17 @@ public class AuthService {
         try {
 
 
-            System.out.println("Attempting Supervisor login for: " + loginRequest.getEmail());
+            log.debug("Attempting Supervisor login for: {}", loginRequest.getEmail());
             Optional<Supervisor> supervisorOpt = supervisorRepo.findByEmail(loginRequest.getEmail());
             if (supervisorOpt.isEmpty()) {
-                System.out.println("Supervisor NOT FOUND in DB: " + loginRequest.getEmail());
+                log.debug("Supervisor not found in DB: {}", loginRequest.getEmail());
                 return ApiResponse.unauthorized("Invalid email or password");
             }
             Supervisor supervisor = supervisorOpt.get();
-            System.out.println("Supervisor FOUND: " + supervisor.getEmail() + ", ID: " + supervisor.getId());
-            
+            log.debug("Supervisor found: {}, ID: {}", supervisor.getEmail(), supervisor.getId());
+
             if (!passwordEncoder.matches(loginRequest.getPassword(), supervisor.getHashedPassword())) {
-                System.out.println("Password MISMATCH for: " + loginRequest.getEmail());
+                log.debug("Password mismatch for supervisor: {}", loginRequest.getEmail());
                 return ApiResponse.unauthorized("Invalid email or password");
             }
 
