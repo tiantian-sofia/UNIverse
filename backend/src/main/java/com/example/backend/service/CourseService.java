@@ -17,10 +17,14 @@ import com.example.backend.dto.CourseDTO;
 import com.example.backend.dto.response.ApiResponse;
 import com.example.backend.entity.Course;
 import com.example.backend.entity.Department;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class CourseService {
+
+    private static final Logger log = LoggerFactory.getLogger(CourseService.class);
 
     private final CourseRepo courseRepo;
     private final DepartmentRepo departmentRepo;
@@ -257,7 +261,7 @@ public class CourseService {
             
             return ApiResponse.success("Course deleted successfully", null);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error deleting course with id {}: {}", id, e.getMessage(), e);
             return ApiResponse.internalServerError("Error deleting course: " + e.getMessage());
         }
     }

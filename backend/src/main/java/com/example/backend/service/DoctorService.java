@@ -19,10 +19,14 @@ import com.example.backend.entity.Doctor;
 import com.example.backend.repository.CourseRepo;
 import com.example.backend.repository.DepartmentRepo;
 import com.example.backend.repository.DoctorRepo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class DoctorService {
+
+    private static final Logger log = LoggerFactory.getLogger(DoctorService.class);
 
     private final DoctorRepo doctorRepo;
     private final CourseRepo courseRepo;
@@ -69,7 +73,7 @@ public class DoctorService {
             return ApiResponse.created("Doctor registered successfully", convertToDTO(savedDoctor));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error registering doctor: {}", e.getMessage(), e);
             return ApiResponse.internalServerError("Registration failed: " + e.getMessage());
         }
     }

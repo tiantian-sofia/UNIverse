@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -34,19 +33,19 @@ public class StudentController {
             @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         ApiResponse<Page<StudentDTO>> response = studentService.getAllStudents(pageable);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<StudentDTO>> getStudentById(@PathVariable Long id) {
         ApiResponse<StudentDTO> response = studentService.getStudentById(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/email/{email}")
     public ResponseEntity<ApiResponse<StudentDTO>> getStudentByEmail(@PathVariable String email) {
         ApiResponse<StudentDTO> response = studentService.getStudentByEmail(email);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -56,7 +55,7 @@ public class StudentController {
     @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<CourseDTO>>> getStudentCourses(@PathVariable Long studentId) {
         ApiResponse<List<CourseDTO>> response = studentService.getStudentCourses(studentId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -66,7 +65,7 @@ public class StudentController {
     @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<AssignmentDTO>>> getStudentAssignments(@PathVariable Long studentId) {
         ApiResponse<List<AssignmentDTO>> response = studentService.getStudentAssignments(studentId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -76,7 +75,7 @@ public class StudentController {
     @PreAuthorize("hasAnyRole('STUDENT', 'DOC', 'SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<GradeDTO>>> getStudentGrades(@PathVariable Long studentId) {
         ApiResponse<List<GradeDTO>> response = studentService.getStudentGrades(studentId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -88,7 +87,7 @@ public class StudentController {
             @PathVariable Long studentId,
             @PathVariable Long courseId) {
         ApiResponse<String> response = studentService.enrollInCourse(studentId, courseId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -100,7 +99,7 @@ public class StudentController {
             @PathVariable Long studentId,
             @PathVariable Long courseId) {
         ApiResponse<String> response = studentService.unenrollFromCourse(studentId, courseId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping
@@ -109,7 +108,7 @@ public class StudentController {
             HttpServletRequest request,
             HttpServletResponse res) {
         ApiResponse<StudentDTO> response = studentService.registerStudent(registerStudentRequest, request, res);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PutMapping("/{id}")
@@ -117,12 +116,12 @@ public class StudentController {
             @PathVariable Long id,
             @RequestBody StudentDTO studentDTO) {
         ApiResponse<StudentDTO> response = studentService.updateStudent(id, studentDTO);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteStudent(@PathVariable Long id) {
         ApiResponse<Void> response = studentService.deleteStudent(id);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 }

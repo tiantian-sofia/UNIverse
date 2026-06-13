@@ -7,7 +7,6 @@ import com.example.backend.dto.request.AnswerQuestionRequest;
 import com.example.backend.dto.request.AskQuestionRequest;
 import com.example.backend.dto.response.ApiResponse;
 import com.example.backend.service.QuestionService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -28,10 +27,7 @@ public class QuestionController {
             @AuthenticationPrincipal StudentDTO studentDTO,
             @RequestBody AskQuestionRequest request) {
         ApiResponse<QuestionDTO> response = questionService.askQuestion(studentDTO, request);
-        if (response.isSuccess()) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/answer")
@@ -39,10 +35,7 @@ public class QuestionController {
             @AuthenticationPrincipal DoctorDTO doctorDTO,
             @RequestBody AnswerQuestionRequest request) {
         ApiResponse<QuestionDTO> response = questionService.answerQuestion(doctorDTO, request);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/update/{questionId}")
@@ -52,30 +45,21 @@ public class QuestionController {
             @RequestBody QuestionDTO questionDTO) {
         questionDTO.setQuestionId(questionId);
         ApiResponse<QuestionDTO> response = questionService.updateQuestion(studentDTO, questionDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/addUpVote/{questionId}")
     public ResponseEntity<ApiResponse<QuestionDTO>> addUpvote(
             @PathVariable String questionId) {
         ApiResponse<QuestionDTO> response = questionService.addUpvote(questionId);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/incrementViewUpCount/{questionId}")
     public ResponseEntity<ApiResponse<QuestionDTO>> incrementViewCount(
             @PathVariable String questionId) {
         ApiResponse<QuestionDTO> response = questionService.incrementViewCount(questionId);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @DeleteMapping("/{questionId}")
@@ -85,10 +69,7 @@ public class QuestionController {
         QuestionDTO questionDTO = new QuestionDTO();
         questionDTO.setQuestionId(questionId);
         ApiResponse<QuestionDTO> response = questionService.deleteQuestion(studentDTO, questionDTO);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.badRequest().body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     /**
@@ -98,10 +79,7 @@ public class QuestionController {
     public ResponseEntity<ApiResponse<QuestionDTO>> getQuestion(
             @PathVariable String questionId) {
         ApiResponse<QuestionDTO> response = questionService.getQuestion(questionId);
-        if (response.isSuccess()) {
-            return ResponseEntity.ok(response);
-        }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/get/all")
@@ -109,7 +87,7 @@ public class QuestionController {
             @RequestParam int page,
             @RequestParam int pageSize) {
         ApiResponse<List<QuestionDTO>> response = questionService.getAllQuestions(page, pageSize);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/get/all/{studentId}")
@@ -120,26 +98,26 @@ public class QuestionController {
         StudentDTO studentDTO = new StudentDTO();
         studentDTO.setStudentId(studentId);
         ApiResponse<List<QuestionDTO>> response = questionService.getQuestionsByStudent(studentDTO, page, pageSize);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/get/all/status")
     public ResponseEntity<ApiResponse<List<QuestionDTO>>> getQuestionsByStatus(
             @RequestParam String status) {
         ApiResponse<List<QuestionDTO>> response = questionService.getQuestionsByStatus(status);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/get/all/unanswered")
     public ResponseEntity<ApiResponse<List<QuestionDTO>>> getUnansweredQuestions() {
         ApiResponse<List<QuestionDTO>> response = questionService.getUnansweredQuestions();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<List<QuestionDTO>>> searchQuestions(
             @RequestParam String keyword) {
         ApiResponse<List<QuestionDTO>> response = questionService.searchQuestions(keyword);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 }

@@ -6,6 +6,8 @@ import com.example.backend.dto.DoctorDTO;
 import com.example.backend.dto.SupervisorDTO;
 import com.example.backend.dto.request.CreateAnnouncementRequest;
 import com.example.backend.dto.response.ApiResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.example.backend.entity.Announcement;
 import com.example.backend.entity.Course;
 import com.example.backend.entity.Doctor;
@@ -31,6 +33,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AnnouncementService {
+
+    private static final Logger log = LoggerFactory.getLogger(AnnouncementService.class);
 
     private final AnnouncementRepo announcementRepo;
     private final CourseRepo courseRepo;
@@ -372,8 +376,7 @@ public class AnnouncementService {
             return ApiResponse.badRequest("Invalid author ID format");
         }
         catch (Exception e) {
-            System.err.println("Error verifying announcement ownership: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error verifying announcement ownership: {}", e.getMessage(), e);
             return ApiResponse.serviceUnavailable("Error verifying ownership");
         }
     }

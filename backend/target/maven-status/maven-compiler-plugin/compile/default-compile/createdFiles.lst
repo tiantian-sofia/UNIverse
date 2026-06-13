@@ -47,12 +47,14 @@ com/example/backend/repository/QuestionRepo.class
 com/example/backend/repository/CourseRepo.class
 com/example/backend/dto/FileUploadResponse.class
 com/example/backend/dto/GradeDTO.class
+com/example/backend/exception/GlobalExceptionHandler.class
 com/example/backend/dto/request/GenerateTimetableRequest.class
 com/example/backend/entity/Grade.class
 com/example/backend/dto/request/RegisterTARequest.class
 com/example/backend/service/AuthService.class
 com/example/backend/controller/StudentRepController.class
 com/example/backend/dto/request/RegisterSupervisorRequest.class
+com/example/backend/exception/DuplicateResourceException.class
 com/example/backend/controller/FileController.class
 com/example/backend/repository/AssignmentSubmissionRepo.class
 com/example/backend/config/JwtConfig.class
@@ -113,6 +115,7 @@ com/example/backend/controller/CourseController.class
 com/example/backend/dto/EventDTO.class
 com/example/backend/repository/SemesterRepo.class
 com/example/backend/repository/StudentRepo.class
+com/example/backend/exception/InvalidRequestException.class
 com/example/backend/dto/request/CreateCourseRequest.class
 com/example/backend/entity/PollOption.class
 com/example/backend/controller/QuestionController.class
@@ -138,9 +141,11 @@ com/example/backend/dto/response/ErrorResponse.class
 com/example/backend/dto/request/RegisterStudentRequest.class
 com/example/backend/controller/MaterialController.class
 com/example/backend/dto/NotificationDTO.class
+com/example/backend/exception/BusinessException.class
 com/example/backend/service/PollService.class
 com/example/backend/repository/NotificationRepo.class
 com/example/backend/controller/AnnouncementController.class
+com/example/backend/exception/ResourceNotFoundException.class
 com/example/backend/dto/PerformanceMetricsDTO.class
 com/example/backend/dto/SubmissionDTO.class
 com/example/backend/dto/PollAuthor.class
