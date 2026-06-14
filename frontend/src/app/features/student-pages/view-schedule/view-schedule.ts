@@ -86,14 +86,9 @@ export class ViewScheduleComponent implements OnInit {
     this.timeSlotsList.forEach(t => timeMap.set(t, { time: t }));
 
     schedules.forEach(slot => {
-      let row = timeMap.get(slot.startTime);
-      if (!row) {
-        row = { time: slot.startTime };
-        timeMap.set(slot.startTime, row);
-      }
-
       const dayKey = slot.dayOfWeek.toLowerCase();
-
+      const startMin = this.toMinutes(slot.startTime);
+      const endMin = this.toMinutes(slot.endTime);
       const courseType = this.determineCourseType(slot.room);
 
       const courseData = {
@@ -103,17 +98,37 @@ export class ViewScheduleComponent implements OnInit {
         instructor: (slot.course.doctors && slot.course.doctors.length > 0)
           ? slot.course.doctors.map((d: any) => d.name).join(', ')
           : 'Unassigned',
-        type: courseType
+        type: courseType,
+        isContinuation: false
       };
 
-      if (!row[dayKey]) {
-        row[dayKey] = [];
+      // Place course in every hourly row it spans
+      for (const t of this.timeSlotsList) {
+        const rowMin = this.toMinutes(t);
+        if (rowMin >= startMin && rowMin < endMin) {
+          let row = timeMap.get(t);
+          if (!row) {
+            row = { time: t };
+            timeMap.set(t, row);
+          }
+          if (!row[dayKey]) {
+            row[dayKey] = [];
+          }
+          row[dayKey].push({
+            ...courseData,
+            isContinuation: rowMin > startMin
+          });
+        }
       }
-      row[dayKey].push(courseData);
     });
 
     this.generatedGrid = Array.from(timeMap.values()).sort((a, b) => a.time.localeCompare(b.time));
     console.log('[GRID MAPPING] Generated grid rows:', this.generatedGrid.length);
+  }
+
+  private toMinutes(time: string): number {
+    const parts = time.split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
   }
 
   determineCourseType(room: string): string {

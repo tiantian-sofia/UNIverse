@@ -208,39 +208,53 @@ export class GenerateTimetable implements OnInit {
   mapScheduleToGrid(schedules: Schedule[]) {
     console.log('[GRID MAPPING] Received schedules:', schedules.length);
     schedules.forEach((s, idx) => {
-      console.log(`  [${idx}] Course: ${s.course?.courseCode}, Day: ${s.dayOfWeek}, Time: ${s.startTime}, Room: ${s.room}`);
+      console.log(`  [${idx}] Course: ${s.course?.courseCode}, Day: ${s.dayOfWeek}, Time: ${s.startTime}-${s.endTime}, Room: ${s.room}`);
     });
 
     const timeMap = new Map<string, any>();
     this.timeSlotsList.forEach(t => timeMap.set(t, { time: t }));
 
     schedules.forEach(slot => {
-      let row = timeMap.get(slot.startTime);
-      if (!row) {
-        row = { time: slot.startTime };
-        timeMap.set(slot.startTime, row);
-      }
-
       const dayKey = slot.dayOfWeek.toLowerCase();
-      console.log(`  Mapping ${slot.course?.courseCode} to row[${dayKey}] at time ${slot.startTime}`);
+      const startMin = this.toMinutes(slot.startTime);
+      const endMin = this.toMinutes(slot.endTime);
 
       const courseData = {
-        ...slot, // Keep full object for editing
+        ...slot,
         courseCode: slot.course.courseCode,
         title: slot.course.name,
         instructor: (slot.course.doctors && slot.course.doctors.length > 0) ? slot.course.doctors.map((d: any) => d.name).join(', ') : 'Unassigned',
-        type: 'primary'
+        type: 'primary',
+        isContinuation: false
       };
 
-      // Store as array to support multiple courses at same time
-      if (!row[dayKey]) {
-        row[dayKey] = [];
+      // Place course in every hourly row it spans
+      for (const t of this.timeSlotsList) {
+        const rowMin = this.toMinutes(t);
+        if (rowMin >= startMin && rowMin < endMin) {
+          let row = timeMap.get(t);
+          if (!row) {
+            row = { time: t };
+            timeMap.set(t, row);
+          }
+          if (!row[dayKey]) {
+            row[dayKey] = [];
+          }
+          row[dayKey].push({
+            ...courseData,
+            isContinuation: rowMin > startMin
+          });
+        }
       }
-      row[dayKey].push(courseData);
     });
 
     this.generatedGrid = Array.from(timeMap.values()).sort((a, b) => a.time.localeCompare(b.time));
     console.log('[GRID MAPPING] Generated grid rows:', this.generatedGrid.length);
+  }
+
+  private toMinutes(time: string): number {
+    const parts = time.split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
   }
 
   // Interactive Grid
@@ -263,11 +277,11 @@ export class GenerateTimetable implements OnInit {
   updateSlot() {
     if (!this.selectedSlot) return;
 
+    const duration = this.selectedSlot.course?.durationMinutes || 60;
     const updated = {
       ...this.selectedSlot,
       startTime: this.editForm.startTime,
-      // Auto calc end time logic should be in backend or service, but we pass full obj
-      endTime: this.calculateEndTime(this.editForm.startTime),
+      endTime: this.calculateEndTime(this.editForm.startTime, duration),
       room: this.editForm.room,
       dayOfWeek: this.editForm.dayOfWeek
     };
@@ -294,11 +308,13 @@ export class GenerateTimetable implements OnInit {
     });
   }
 
-  calculateEndTime(startTime: string): string {
+  calculateEndTime(startTime: string, durationMinutes: number = 60): string {
     try {
       const parts = startTime.split(':');
-      const hour = parseInt(parts[0]) + 1;
-      return (hour < 10 ? '0' : '') + hour + ':' + parts[1];
+      const totalMin = parseInt(parts[0]) * 60 + parseInt(parts[1]) + durationMinutes;
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
     } catch { return startTime; }
   }
 

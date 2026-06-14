@@ -45,6 +45,9 @@ public class Course {
     @Column(name = "capacity")
     private Integer capacity = 50; // Default capacity
 
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes = 60; // Default 1 hour; supports 60, 90, 120
+
     @ManyToOne
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
@@ -310,5 +313,13 @@ public class Course {
 
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public void setDurationMinutes(Integer durationMinutes) {
+        this.durationMinutes = durationMinutes;
     }
 }

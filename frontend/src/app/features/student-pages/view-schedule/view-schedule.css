@@ -398,6 +398,11 @@
   color: #7C3AED;
 }
 
+.class-slot.continuation {
+  opacity: 0.6;
+  border-left-style: dashed;
+}
+
 .class-title {
   font-weight: 700;
   font-size: 14px;

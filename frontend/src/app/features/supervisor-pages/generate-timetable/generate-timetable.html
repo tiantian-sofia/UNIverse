@@ -172,45 +172,51 @@
                 <tr *ngFor="let slot of generatedGrid">
                   <td class="time-cell">{{ slot.time }}</td>
                   <td [class.clickable]="slot.saturday && slot.saturday.length > 0">
-                    <div *ngFor="let course of slot.saturday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.saturday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                   <td [class.clickable]="slot.sunday && slot.sunday.length > 0">
-                    <div *ngFor="let course of slot.sunday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.sunday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                   <td [class.clickable]="slot.monday && slot.monday.length > 0">
-                    <div *ngFor="let course of slot.monday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.monday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                   <td [class.clickable]="slot.tuesday && slot.tuesday.length > 0">
-                    <div *ngFor="let course of slot.tuesday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.tuesday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                   <td [class.clickable]="slot.wednesday && slot.wednesday.length > 0">
-                    <div *ngFor="let course of slot.wednesday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.wednesday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                   <td [class.clickable]="slot.thursday && slot.thursday.length > 0">
-                    <div *ngFor="let course of slot.thursday" (click)="onCellClick(course)"
-                         [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
+                    <div *ngFor="let course of slot.thursday" (click)="!course.isContinuation && onCellClick(course)"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }} / {{ course.room }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
                     </div>
                   </td>
                 </tr>

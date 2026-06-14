@@ -597,6 +597,12 @@
   color: #B91C1C;
 }
 
+.class-slot.continuation {
+  opacity: 0.6;
+  cursor: default;
+  border-left-style: dashed;
+}
+
 .lunch-break {
   text-align: center;
   color: #64748B;

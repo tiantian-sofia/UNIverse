@@ -142,56 +142,62 @@
                   <td class="time-cell">{{ slot.time }}</td>
                   <td>
                     <div *ngFor="let course of slot.saturday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                   <td>
                     <div *ngFor="let course of slot.sunday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                   <td>
                     <div *ngFor="let course of slot.monday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                   <td>
                     <div *ngFor="let course of slot.tuesday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                   <td>
                     <div *ngFor="let course of slot.wednesday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                   <td>
                     <div *ngFor="let course of slot.thursday"
-                         [ngClass]="'class-slot ' + course.type"
+                         [ngClass]="'class-slot ' + course.type + (course.isContinuation ? ' continuation' : '')"
                          style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
-                      <p class="class-details">{{ course.instructor }}</p>
-                      <p class="class-room">{{ course.room }}</p>
+                      <p class="class-details" *ngIf="!course.isContinuation">{{ course.startTime }}-{{ course.endTime }} / {{ course.instructor }}</p>
+                      <p class="class-details" *ngIf="course.isContinuation">continued</p>
+                      <p class="class-room" *ngIf="!course.isContinuation">{{ course.room }}</p>
                     </div>
                   </td>
                 </tr>

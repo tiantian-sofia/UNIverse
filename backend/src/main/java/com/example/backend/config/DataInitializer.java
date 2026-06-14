@@ -358,6 +358,7 @@ public class DataInitializer implements CommandLineRunner {
             course3.setSemester("Fall 2025");
             course3.setDescription("Introduction to database design, SQL, normalization, and transaction management.");
             course3.setDepartment(department);
+            course3.setDurationMinutes(90); // 1.5 hour course
             course3 = courseRepo.save(course3);
 
             // Add doctor to course
@@ -387,6 +388,7 @@ public class DataInitializer implements CommandLineRunner {
             courseML.setSemester("Fall 2025");
             courseML.setDescription("Supervised and unsupervised learning, model evaluation, regularization, and optimization.");
             courseML.setDepartment(department);
+            courseML.setDurationMinutes(90); // 1.5 hour course
             courseML = courseRepo.save(courseML);
 
             // Assign doctor and TA
@@ -420,6 +422,7 @@ public class DataInitializer implements CommandLineRunner {
             courseAlgo.setSemester("Fall 2025");
             courseAlgo.setDescription("Graph algorithms, dynamic programming, NP-completeness, approximation and randomized algorithms.");
             courseAlgo.setDepartment(department);
+            courseAlgo.setDurationMinutes(120); // 2 hour course
             courseAlgo = courseRepo.save(courseAlgo);
 
             // Add course to semester
