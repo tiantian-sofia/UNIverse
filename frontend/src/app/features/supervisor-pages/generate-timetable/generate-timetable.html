@@ -175,6 +175,7 @@
                     <div *ngFor="let course of slot.saturday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>
@@ -182,6 +183,7 @@
                     <div *ngFor="let course of slot.sunday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>
@@ -189,6 +191,7 @@
                     <div *ngFor="let course of slot.monday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>
@@ -196,6 +199,7 @@
                     <div *ngFor="let course of slot.tuesday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>
@@ -203,6 +207,7 @@
                     <div *ngFor="let course of slot.wednesday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>
@@ -210,6 +215,7 @@
                     <div *ngFor="let course of slot.thursday" (click)="onCellClick(course)"
                          [ngClass]="'class-slot ' + course.type" style="margin-bottom: 4px;">
                       <p class="class-title">{{ course.courseCode }}</p>
+                      <p class="class-details">{{ course.timeRange }}</p>
                       <p class="class-details">{{ course.instructor }} / {{ course.room }}</p>
                     </div>
                   </td>

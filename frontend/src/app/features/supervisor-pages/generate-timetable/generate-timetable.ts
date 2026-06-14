@@ -11,6 +11,7 @@ import jsPDF from 'jspdf';
 
 interface TimeSlot {
   time: string;
+  duration?: number; // in minutes, for time-range overlap display
   saturday?: any;
   sunday?: any;
   monday?: any;
@@ -229,7 +230,8 @@ export class GenerateTimetable implements OnInit {
         courseCode: slot.course.courseCode,
         title: slot.course.name,
         instructor: (slot.course.doctors && slot.course.doctors.length > 0) ? slot.course.doctors.map((d: any) => d.name).join(', ') : 'Unassigned',
-        type: 'primary'
+        type: 'primary',
+        timeRange: slot.startTime + ' - ' + slot.endTime // Display actual time range
       };
 
       // Store as array to support multiple courses at same time
@@ -263,11 +265,13 @@ export class GenerateTimetable implements OnInit {
   updateSlot() {
     if (!this.selectedSlot) return;
 
+    // Calculate duration from the original slot to preserve it
+    const originalDuration = this.calculateDurationMinutes(this.selectedSlot.startTime, this.selectedSlot.endTime);
+
     const updated = {
       ...this.selectedSlot,
       startTime: this.editForm.startTime,
-      // Auto calc end time logic should be in backend or service, but we pass full obj
-      endTime: this.calculateEndTime(this.editForm.startTime),
+      endTime: this.calculateEndTime(this.editForm.startTime, originalDuration),
       room: this.editForm.room,
       dayOfWeek: this.editForm.dayOfWeek
     };
@@ -294,12 +298,31 @@ export class GenerateTimetable implements OnInit {
     });
   }
 
-  calculateEndTime(startTime: string): string {
+  /**
+   * Calculate end time from a start time and a duration in minutes.
+   * Default duration is 60 minutes (1 hour) for backward compatibility.
+   */
+  calculateEndTime(startTime: string, durationMinutes: number = 60): string {
     try {
       const parts = startTime.split(':');
-      const hour = parseInt(parts[0]) + 1;
-      return (hour < 10 ? '0' : '') + hour + ':' + parts[1];
+      const totalMinutes = parseInt(parts[0]) * 60 + parseInt(parts[1]) + durationMinutes;
+      const hour = Math.floor(totalMinutes / 60);
+      const minute = totalMinutes % 60;
+      return (hour < 10 ? '0' : '') + hour + ':' + (minute < 10 ? '0' : '') + minute;
     } catch { return startTime; }
+  }
+
+  /**
+   * Calculate duration in minutes between two HH:MM time strings.
+   * Returns 60 (1 hour) as fallback if parsing fails.
+   */
+  calculateDurationMinutes(startTime: string, endTime: string): number {
+    try {
+      const [sh, sm] = startTime.split(':').map(Number);
+      const [eh, em] = endTime.split(':').map(Number);
+      const diff = (eh * 60 + em) - (sh * 60 + sm);
+      return diff > 0 ? diff : 60;
+    } catch { return 60; }
   }
 
   downloadTimetable() {
